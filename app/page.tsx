@@ -10,10 +10,10 @@ import {
   Sun,
   Moon,
   Globe,
-  AlertTriangle,
-  Package,
-  CalendarCheck,
-  ReceiptText,
+  CalendarCheck2,
+  Hash,
+  UsersRound,
+  Camera,
 } from "lucide-react";
 import { useLanguage } from "@/contexts/language-context";
 import { formatDayMonth } from "@/lib/i18n/dates";
@@ -27,12 +27,12 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { StatusPill, assetTone } from "@/components/shared/status-badge";
 import { Segmented } from "@/components/shared/segmented";
 import { AvailabilityBoard } from "@/components/landing/availability-board";
+import { ProductTour } from "@/components/landing/product-tour";
+import { TeamSection } from "@/components/landing/team-section";
 import { cn } from "@/lib/utils";
 import { useIsClient } from "@/hooks/use-client-state";
-import type { AssetStatus } from "@/types";
 
 // Photography: Pexels License (free for commercial use). Product shots: the real dashboard, sample data.
 import heroLenses from "@/assets/landing/hero-lenses.jpg";
@@ -71,17 +71,29 @@ export default function LandingPage() {
     <div className="flex min-h-dvh flex-col overflow-x-clip bg-background text-foreground">
       <SiteNav />
 
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         {/* Hero: asymmetric split, product board on the right */}
-        <section className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-5 pt-14 pb-16 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14 lg:pt-20 lg:pb-24">
+        <section className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-5 pt-10 pb-16 sm:px-8 lg:grid-cols-[minmax(0,11fr)_minmax(0,13fr)] lg:gap-12 lg:pt-16 lg:pb-20">
           <div>
+            {/* What shipped last: a real feature, links down to the tour */}
+            <a
+              href="#features"
+              className="q-rise group mb-7 inline-flex items-center gap-2 rounded-md border bg-card py-1 pr-2 pl-2.5 text-[0.8125rem] font-medium text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
+            >
+              <span aria-hidden className="size-1.5 rounded-full bg-brand" />
+              {l.hero.badge}
+              <ArrowRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+            </a>
             <h1
               className={cn(
-                "q-rise leading-[1.08] font-semibold tracking-[-0.04em] text-balance",
-                // Georgian and Cyrillic set wider than Latin: step the scale down so the headline stays at 3 lines
-                locale === "en" ? "text-[2.5rem] sm:text-5xl lg:text-[3.25rem]" : "text-[2rem] sm:text-[2.5rem] lg:text-[2.625rem] tracking-[-0.03em]"
+                "q-rise font-semibold text-balance",
+                // Georgian and Cyrillic set wider than Latin: step the scale down so the headline keeps its shape.
+                // Leading goes after the size: tailwind-merge drops a leading-* that precedes a text-* size.
+                locale === "en"
+                  ? "text-[2.75rem] sm:text-[3.5rem] lg:text-[3.75rem] leading-[1.03] tracking-[-0.045em]"
+                  : "text-[2.125rem] sm:text-[2.75rem] lg:text-[2.875rem] leading-[1.12] tracking-[-0.03em]"
               )}
-              style={{ "--d": "0ms" } as React.CSSProperties}
+              style={{ "--d": "40ms" } as React.CSSProperties}
             >
               {l.hero.title}
             </h1>
@@ -96,15 +108,19 @@ export default function LandingPage() {
                 {l.nav.startFree}
                 <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
               </Link>
-              <Link href="/join" className={buttonVariants({ size: "lg", variant: "outline" })}>
+              <Link href="/join" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "border-foreground/15 hover:border-foreground/30")}>
                 {l.hero.secondary}
               </Link>
             </div>
+            <p className="q-rise mt-5 flex items-center gap-2 text-sm text-muted-foreground" style={{ "--d": "200ms" } as React.CSSProperties}>
+              <Check aria-hidden className="size-4 text-success" />
+              {l.cta.body}
+            </p>
           </div>
 
           {/* The shelf and the schedule: real gear photo, live board overlapping its lower edge */}
           <div className="q-rise relative min-w-0" style={{ "--d": "200ms" } as React.CSSProperties}>
-            <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-muted lg:ml-16 lg:aspect-[5/4]">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-muted lg:ml-12 lg:aspect-[6/5]">
               <Image
                 src={heroLenses}
                 alt={l.hero.photoAlt}
@@ -120,27 +136,34 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <Facts />
         <Verticals />
 
-        <FeatureBento />
+        <ProductTour />
         <HowItWorks />
+        <TeamSection />
         <LocalSection />
         <Pricing />
 
-        {/* Closing call to action */}
+        {/* Closing call to action: ink band, same family as the photo band and the Pro plan */}
         <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:pb-28">
-          <div className="q-reveal flex flex-col gap-8 rounded-xl border bg-card p-8 sm:p-12 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">{l.cta.title}</h2>
-              <p className="mt-3 text-muted-foreground">{l.cta.body}</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/register" className={buttonVariants({ size: "lg" })}>
-                {l.nav.startFree}
-              </Link>
-              <Link href="/login" className={buttonVariants({ size: "lg", variant: "outline" })}>
-                {l.nav.signIn}
-              </Link>
+          <div className="q-reveal relative isolate overflow-hidden rounded-xl bg-[oklch(0.2_0.012_262)] px-6 py-14 text-white sm:px-12 sm:py-16 lg:px-16 lg:py-24 dark:border dark:bg-[oklch(0.135_0.006_262)]">
+            <CtaTimeline />
+            <div className="max-w-xl">
+              <h2 className="text-4xl font-semibold tracking-[-0.035em] text-balance sm:text-5xl">{l.cta.title}</h2>
+              <p className="mt-4 text-lg text-white/65">{l.cta.body}</p>
+              <div className="mt-10 flex flex-wrap gap-3">
+                <Link href="/register" className={buttonVariants({ variant: "brand", size: "lg", className: "group" })}>
+                  {l.nav.startFree}
+                  <ArrowRight className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+                </Link>
+                <Link
+                  href="/join"
+                  className={cn(buttonVariants({ variant: "ghost", size: "lg" }), "text-white/80 hover:bg-white/10 hover:text-white dark:hover:bg-white/10")}
+                >
+                  {l.hero.secondary}
+                </Link>
+              </div>
             </div>
           </div>
         </section>
@@ -160,6 +183,12 @@ function SiteNav() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-card focus:px-3 focus:py-2 focus:text-sm focus:ring-3 focus:ring-ring/50"
+      >
+        {l.nav.skip}
+      </a>
       <nav aria-label="Main" className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-5 sm:px-8">
         <Link href="/" className="inline-flex items-center gap-2">
           <span aria-hidden className="q-mark" />
@@ -168,6 +197,7 @@ function SiteNav() {
 
         <div className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
           <a href="#features" className="transition-colors hover:text-foreground">{l.nav.features}</a>
+          <a href="#team" className="transition-colors hover:text-foreground">{t.nav.team}</a>
           <a href="#pricing" className="transition-colors hover:text-foreground">{l.nav.pricing}</a>
         </div>
 
@@ -213,6 +243,36 @@ function SiteNav() {
 
 /* ------------------------------------------------------------------ */
 
+/** Four things that come built in. Each one is a real product behaviour. */
+function Facts() {
+  const { t } = useLanguage();
+  const f = t.landing.facts;
+  const items = [
+    { icon: CalendarCheck2, title: f.f1t, body: f.f1b },
+    { icon: Hash, title: f.f2t, body: f.f2b },
+    { icon: UsersRound, title: f.f3t, body: f.f3b },
+    { icon: Camera, title: f.f4t, body: f.f4b },
+  ];
+
+  return (
+    <section aria-label={f.label} className="border-y">
+      <ul className="mx-auto grid max-w-7xl gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+        {items.map(({ icon: Icon, title, body }) => (
+          <li key={title} className="q-reveal bg-background px-5 py-7 sm:px-8 lg:py-9">
+            <div className="flex items-start gap-2">
+              <Icon aria-hidden className="mt-[0.1875rem] size-4 flex-shrink-0 text-brand" />
+              <h3 className="text-[0.9375rem] font-semibold tracking-[-0.01em]">{title}</h3>
+            </div>
+            <p className="mt-2 max-w-[38ch] text-sm leading-relaxed text-muted-foreground">{body}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
 function Verticals() {
   const { t } = useLanguage();
   const v = t.landing.verticals;
@@ -225,143 +285,32 @@ function Verticals() {
   ];
 
   return (
-    <section aria-labelledby="verticals-title" className="border-t">
-      <div className="mx-auto max-w-7xl px-5 pt-12 pb-4 sm:px-8 lg:pt-14 lg:pb-6">
-        <h2 id="verticals-title" className="text-sm text-muted-foreground">
+    <section aria-labelledby="verticals-title">
+      <div className="mx-auto max-w-7xl px-5 pt-16 pb-6 sm:px-8 lg:pt-24 lg:pb-10">
+        <h2 id="verticals-title" className="q-reveal max-w-xl text-2xl font-semibold tracking-[-0.03em] text-balance sm:text-3xl">
           {v.title}
         </h2>
         {/* Mobile: swipeable row. Desktop: five columns, even ones dropped for rhythm. */}
-        <ul className="-mx-5 mt-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 sm:scroll-px-8 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0">
+        <ul className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 sm:scroll-px-8 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0">
           {items.map((it) => (
             <li key={it.label} className="q-reveal w-[64%] flex-shrink-0 snap-start sm:w-[38%] lg:w-auto lg:even:mt-10">
-              <figure>
-                <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-muted">
-                  <Image
-                    src={it.img}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1280px) 240px, (min-width: 1024px) 19vw, (min-width: 640px) 38vw, 64vw"
-                    placeholder="blur"
-                    className="object-cover"
-                  />
-                </div>
-                <figcaption className="mt-3 text-[0.9375rem] font-medium tracking-[-0.01em]">{it.label}</figcaption>
+              <figure className="relative aspect-[4/5] overflow-hidden rounded-xl bg-muted">
+                <Image
+                  src={it.img}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1280px) 240px, (min-width: 1024px) 19vw, (min-width: 640px) 38vw, 64vw"
+                  placeholder="blur"
+                  className="object-cover"
+                />
+                {/* Scrim only under the caption, so the photo keeps its colour */}
+                <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-[oklch(0.16_0.01_262/0.8)] via-[oklch(0.16_0.01_262/0.35)] to-transparent px-4 pt-14 pb-4 text-[0.9375rem] leading-snug font-medium tracking-[-0.01em] text-white">
+                  {it.label}
+                </figcaption>
               </figure>
             </li>
           ))}
         </ul>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-
-const sampleAssets: { name: string; category: string; status: AssetStatus; rate: number }[] = [
-  { name: "Sony FX6 kit", category: "Cinema cameras", status: "rented", rate: 180 },
-  { name: "DJI Ronin 4D", category: "Stabilizers", status: "available", rate: 145 },
-  { name: "Aputure 600d pair", category: "Lighting", status: "maintenance", rate: 90 },
-  { name: "Canon CN-E lens set", category: "Lenses", status: "available", rate: 120 },
-];
-
-function FeatureBento() {
-  const { t } = useLanguage();
-  const formatCurrency = useMoney();
-  const f = t.landing.features;
-
-  const roles = [
-    { name: f.owner, desc: f.ownerDesc, initials: "NB" },
-    { name: f.admin, desc: f.adminDesc, initials: "GK" },
-    { name: f.staff, desc: f.staffDesc, initials: "LJ" },
-  ];
-
-  return (
-    <section id="features" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-20 sm:px-8 lg:py-28">
-      <h2 className="q-reveal max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">{f.title}</h2>
-
-      <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-3">
-        {/* Inventory: wide, card surface, real status pills */}
-        <article className="q-reveal flex flex-col rounded-xl border bg-card p-6 sm:p-8 lg:col-span-2">
-          <h3 className="text-lg font-semibold tracking-[-0.015em]">{f.inventoryTitle}</h3>
-          <p className="mt-2 max-w-[52ch] text-[0.9375rem] text-muted-foreground">{f.inventoryBody}</p>
-          <ul className="mt-6 overflow-hidden rounded-lg border">
-            {sampleAssets.map((a) => (
-              <li key={a.name} className="flex items-center gap-4 border-b bg-background/60 px-4 py-3 last:border-b-0">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{a.name}</p>
-                  <p className="truncate text-xs text-muted-foreground">{a.category}</p>
-                </div>
-                <span className="hidden text-sm tabular-nums text-muted-foreground sm:block">
-                  {formatCurrency(a.rate)} / {t.inventory.perDay}
-                </span>
-                <StatusPill tone={assetTone[a.status]}>{t.status.asset[a.status]}</StatusPill>
-              </li>
-            ))}
-          </ul>
-        </article>
-
-        {/* Conflicts: narrow, muted surface, inline error state */}
-        <article className="q-reveal flex flex-col rounded-xl border bg-muted/60 p-6 sm:p-8">
-          <h3 className="text-lg font-semibold tracking-[-0.015em]">{f.conflictsTitle}</h3>
-          <p className="mt-2 text-[0.9375rem] text-muted-foreground">{f.conflictsBody}</p>
-          <div className="mt-auto pt-6">
-            <div className="rounded-lg border bg-card p-4">
-              <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-md border border-destructive/50 px-3 py-2 font-mono text-[0.8125rem]">12.05</div>
-                <div className="rounded-md border border-destructive/50 px-3 py-2 font-mono text-[0.8125rem]">14.05</div>
-              </div>
-              <div className="mt-3 flex gap-2.5 rounded-md bg-destructive/8 p-3 text-destructive">
-                <AlertTriangle aria-hidden className="mt-0.5 size-4 flex-shrink-0" />
-                <div>
-                  <p className="text-[0.8125rem] font-medium">{f.conflictSampleTitle}</p>
-                  <p className="mt-0.5 text-xs text-destructive/85">{f.conflictSampleBody}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        {/* Invoicing: narrow, ink surface */}
-        <article className="q-reveal flex flex-col rounded-xl bg-[oklch(0.2_0.012_262)] p-6 text-[oklch(0.93_0.004_260)] sm:p-8 dark:bg-[oklch(0.135_0.006_262)] dark:ring-1 dark:ring-white/8">
-          <h3 className="text-lg font-semibold tracking-[-0.015em] text-white">{f.invoicingTitle}</h3>
-          <p className="mt-2 text-[0.9375rem] text-white/60">{f.invoicingBody}</p>
-          <div className="mt-auto pt-6">
-            <div className="rounded-lg border border-white/12 p-4 text-[0.8125rem]">
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-white">INV-0042</span>
-                <StatusPill tone="info" className="bg-white/10 text-white">{t.status.invoice.partial}</StatusPill>
-              </div>
-              <dl className="mt-4 space-y-1.5 tabular-nums">
-                <div className="flex justify-between text-white/60"><dt>Sony FX6 kit, 3 d</dt><dd>{formatCurrency(540)}</dd></div>
-                <div className="flex justify-between text-white/60"><dt>Lighting, 3 d</dt><dd>{formatCurrency(270)}</dd></div>
-                <div className="flex justify-between border-t border-white/12 pt-2 font-medium text-white"><dt>{f.total}</dt><dd>{formatCurrency(810)}</dd></div>
-                <div className="flex justify-between text-white/60"><dt>{f.paid}</dt><dd>{formatCurrency(400)}</dd></div>
-                <div className="flex justify-between font-medium text-brand"><dt>{f.balance}</dt><dd>{formatCurrency(410)}</dd></div>
-              </dl>
-            </div>
-          </div>
-        </article>
-
-        {/* Team: wide, brand-tinted surface */}
-        <article className="q-reveal flex flex-col gap-6 rounded-xl border border-brand/25 bg-brand/8 p-6 sm:p-8 lg:col-span-2">
-          <div className="max-w-[52ch]">
-            <h3 className="text-lg font-semibold tracking-[-0.015em]">{f.teamTitle}</h3>
-            <p className="mt-2 text-[0.9375rem] text-muted-foreground">{f.teamBody}</p>
-          </div>
-          <ul className="mt-auto grid gap-2 sm:grid-cols-3">
-            {roles.map((r) => (
-              <li key={r.name} className="rounded-lg border bg-card p-4">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex size-7 flex-shrink-0 items-center justify-center rounded-full bg-foreground text-[0.625rem] font-semibold text-background">
-                    {r.initials}
-                  </span>
-                  <span className="text-sm font-medium">{r.name}</span>
-                </div>
-                <p className="mt-2.5 text-[0.8125rem] leading-snug text-muted-foreground">{r.desc}</p>
-              </li>
-            ))}
-          </ul>
-        </article>
       </div>
     </section>
   );
@@ -374,9 +323,9 @@ function HowItWorks() {
   const h = t.landing.how;
   const shot = productShots[locale];
   const steps = [
-    { icon: Package, title: h.s1t, body: h.s1b },
-    { icon: CalendarCheck, title: h.s2t, body: h.s2b },
-    { icon: ReceiptText, title: h.s3t, body: h.s3b },
+    { title: h.s1t, body: h.s1b },
+    { title: h.s2t, body: h.s2b },
+    { title: h.s3t, body: h.s3b },
   ];
   const shotSizes = "(min-width: 1024px) 860px, 100vw";
 
@@ -385,13 +334,19 @@ function HowItWorks() {
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:py-28">
         <div>
           <h2 className="q-reveal text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">{h.title}</h2>
-          <ol className="mt-10">
-            {steps.map(({ icon: Icon, title, body }) => (
-              <li key={title} className="q-reveal flex gap-5 border-t py-6 first:border-t-0 first:pt-0">
-                <span className="flex size-10 flex-shrink-0 items-center justify-center rounded-lg border bg-card">
-                  <Icon aria-hidden className="size-[18px]" />
+          {/* Steps hang off one hairline, numbered; the last step carries the signal colour */}
+          <ol className="relative mt-10 space-y-8 before:absolute before:top-2 before:bottom-2 before:left-[0.9375rem] before:w-px before:bg-border">
+            {steps.map(({ title, body }, i) => (
+              <li key={title} className="q-reveal relative flex gap-5">
+                <span
+                  className={cn(
+                    "relative flex size-8 flex-shrink-0 items-center justify-center rounded-full border font-mono text-[0.8125rem] font-medium",
+                    i === steps.length - 1 ? "border-brand bg-brand text-brand-foreground" : "bg-background"
+                  )}
+                >
+                  {i + 1}
                 </span>
-                <div>
+                <div className="pt-0.5">
                   <h3 className="text-lg font-semibold tracking-[-0.015em]">{title}</h3>
                   <p className="mt-1.5 max-w-[44ch] text-[0.9375rem] text-muted-foreground">{body}</p>
                 </div>
@@ -438,7 +393,7 @@ function LocalSection() {
     : "";
 
   return (
-    <section className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section className="mx-auto max-w-7xl px-5 pt-20 sm:px-8 lg:pt-28">
       {/* Photo band: Narikala stays visible on the left, copy and the live switcher sit on the scrim to the right */}
       <div className="q-reveal relative isolate overflow-hidden rounded-xl bg-[oklch(0.2_0.012_262)]">
         <Image
@@ -574,18 +529,60 @@ function Pricing() {
                 </li>
               ))}
             </ul>
+            <div className="mt-auto pt-8">
+              <Link
+                href="/register"
+                className={cn(
+                  buttonVariants({ variant: plan.featured ? "brand" : "outline", size: "lg" }),
+                  "w-full",
+                  !plan.featured && "border-foreground/15 hover:border-foreground/30"
+                )}
+              >
+                {t.landing.nav.startFree}
+              </Link>
+            </div>
           </div>
         ))}
       </div>
 
-      <div className="q-reveal mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted-foreground">{p.note}</p>
-        <Link href="/register" className={buttonVariants({ className: "w-fit" })}>
-          {t.landing.nav.startFree}
-          <ArrowRight className="size-4" />
-        </Link>
-      </div>
+      <p className="q-reveal mt-6 text-sm text-muted-foreground">{p.note}</p>
     </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+/** Decorative: five lanes of bookings, one live in signal orange, with a "today" line. */
+const ctaLanes: [number, number][][] = [
+  [[6, 22], [34, 28], [70, 22]],
+  [[4, 24], [40, 26], [72, 22]],
+  [[12, 26], [44, 18], [68, 30]],
+  [[2, 30], [38, 24], [70, 18]],
+  [[16, 20], [42, 34], [82, 14]],
+];
+
+function CtaTimeline() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-y-0 right-0 -z-10 hidden w-[52%] flex-col justify-center gap-3 pr-10 [mask-image:linear-gradient(to_right,transparent,black_40%)] lg:flex"
+    >
+      {ctaLanes.map((lane, r) => (
+        <div key={r} className="relative h-8 border-b border-white/[0.06]">
+          {lane.map(([left, width], i) => (
+            <span
+              key={i}
+              className={cn(
+                "absolute top-1 bottom-1 rounded-md",
+                r === 1 && i === 1 ? "bg-brand" : "bg-white/[0.08]"
+              )}
+              style={{ left: `${left}%`, width: `${width}%` }}
+            />
+          ))}
+        </div>
+      ))}
+      <span className="absolute top-[18%] bottom-[18%] left-[56%] w-px bg-brand/50" />
+    </div>
   );
 }
 
@@ -601,6 +598,7 @@ function SiteFooter() {
       title: f.product,
       links: [
         { label: n.features, href: "#features" },
+        { label: t.nav.team, href: "#team" },
         { label: n.pricing, href: "#pricing" },
       ],
     },
@@ -612,18 +610,11 @@ function SiteFooter() {
         { label: t.landing.hero.secondary, href: "/join" },
       ],
     },
-    {
-      title: f.contact,
-      links: [
-        { label: "hello@rms.app", href: "mailto:hello@rms.app" },
-        { label: "+995 32 200 00 00", href: "tel:+995322000000" },
-      ],
-    },
   ];
 
   return (
     <footer className="border-t">
-      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[minmax(0,2fr)_repeat(2,minmax(0,1fr))]">
         <div>
           <Link href="/" className="inline-flex items-center gap-2">
             <span aria-hidden className="q-mark" />
@@ -648,10 +639,6 @@ function SiteFooter() {
       </div>
       <div className="mx-auto flex max-w-7xl flex-col gap-2 border-t px-5 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p>&copy; {new Date().getFullYear()} Qiravo. {f.rights}</p>
-        <div className="flex gap-5">
-          <Link href="#" className="hover:text-foreground">{f.privacy}</Link>
-          <Link href="#" className="hover:text-foreground">{f.terms}</Link>
-        </div>
       </div>
     </footer>
   );

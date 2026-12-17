@@ -57,7 +57,7 @@ const ROWS: { asset: string; bars: Bar[] }[] = [
   },
 ];
 
-const barTone: Record<BookingStatus, string> = {
+export const barTone: Record<BookingStatus, string> = {
   draft: "bg-muted text-muted-foreground border-l-muted-foreground/50",
   confirmed: "bg-info/12 text-foreground border-l-info",
   active: "bg-brand/18 text-foreground border-l-brand",
