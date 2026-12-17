@@ -63,18 +63,24 @@ export function BookingFormDialog({ open, onOpenChange, assets, customers, onSav
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2 space-y-1.5">
               <Label>{t.table.asset} *</Label>
-              <Select value={form.assetId || null} onValueChange={(v) => setForm((p) => ({ ...p, assetId: v ?? "" }))} required>
+              <Select
+                items={assets.map((a) => ({ value: a.id, label: a.name }))}
+                value={form.assetId || null}
+                onValueChange={(v) => setForm((p) => ({ ...p, assetId: v ?? "" }))} required>
                 <SelectTrigger><SelectValue placeholder={t.bookings.selectAsset} /></SelectTrigger>
                 <SelectContent alignItemWithTrigger={false}>
                   {assets.filter((a) => a.status === "available").map((a) => (
-                    <SelectItem key={a.id} value={a.id}>{a.name} — {formatCurrency(a.dailyRate)}/day</SelectItem>
+                    <SelectItem key={a.id} value={a.id}>{a.name}, {formatCurrency(a.dailyRate)} / {t.inventory.perDay}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="col-span-2 space-y-1.5">
               <Label>{t.table.customer} *</Label>
-              <Select value={form.customerId || null} onValueChange={(v) => setForm((p) => ({ ...p, customerId: v ?? "" }))} required>
+              <Select
+                items={customers.map((c) => ({ value: c.id, label: c.name }))}
+                value={form.customerId || null}
+                onValueChange={(v) => setForm((p) => ({ ...p, customerId: v ?? "" }))} required>
                 <SelectTrigger><SelectValue placeholder={t.bookings.selectCustomer} /></SelectTrigger>
                 <SelectContent alignItemWithTrigger={false}>
                   {customers.map((c) => (
@@ -93,7 +99,7 @@ export function BookingFormDialog({ open, onOpenChange, assets, customers, onSav
             </div>
             <div className="space-y-1.5">
               <Label>{t.common.status}</Label>
-              <Select value={form.status} onValueChange={(v) => setForm((p) => ({ ...p, status: v as BookingStatus }))}>
+              <Select items={{ draft: t.status.booking.draft, confirmed: t.status.booking.confirmed, active: t.status.booking.active }} value={form.status} onValueChange={(v) => setForm((p) => ({ ...p, status: v as BookingStatus }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent alignItemWithTrigger={false}>
                   <SelectItem value="draft">{t.status.booking.draft}</SelectItem>

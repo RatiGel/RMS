@@ -18,7 +18,7 @@ import { CustomerFormDialog } from "@/components/customers/customer-form-dialog"
 import { useLanguage } from "@/contexts/language-context";
 
 export default function CustomersPage() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { formatCurrency } = useCurrency();
   const queryClient = useQueryClient();
 
@@ -54,28 +54,28 @@ export default function CustomersPage() {
   const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2);
 
   return (
-    <div className="space-y-6 rms-stagger">
+    <div className="space-y-6">
       <PageHeader
         icon={Users}
         title={t.customers.title}
         subtitle={t.customers.subtitle.replace("{total}", customers.length.toString())}
         action={
           <Button onClick={() => { setEditingCustomer(null); setDialogOpen(true); }}>
-            <Plus className="h-4 w-4 mr-2" /> {t.customers.addCustomer}
+            <Plus className="size-4" /> {t.customers.addCustomer}
           </Button>
         }
       />
 
       <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input placeholder={t.customers.searchPlaceholder} className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
 
       {isLoading ? (
         <Skeleton className="h-64 rounded-xl" />
       ) : (
-        <Card>
-          <CardContent className="p-0">
+        <Card className="py-0">
+          <CardContent className="px-0">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -108,8 +108,8 @@ export default function CustomersPage() {
                       </TableCell>
                       <TableCell className="text-muted-foreground">{c.phone}</TableCell>
                       <TableCell>{c.totalBookings}</TableCell>
-                      <TableCell className="font-medium">{formatCurrency(c.totalSpent)}</TableCell>
-                      <TableCell className="text-muted-foreground">{formatDate(c.createdAt)}</TableCell>
+                      <TableCell className="font-medium tabular-nums">{formatCurrency(c.totalSpent)}</TableCell>
+                      <TableCell className="text-muted-foreground tabular-nums">{formatDate(c.createdAt, locale)}</TableCell>
                       <TableCell>
                         <Button variant="ghost" size="sm" onClick={() => { setEditingCustomer(c); setDialogOpen(true); }}>
                           {t.inventory.edit}

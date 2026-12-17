@@ -18,9 +18,9 @@ function Toggle({ enabled, onChange, label }: { enabled: boolean; onChange: (v: 
   return (
     <div className="flex items-center justify-between py-2">
       <span className="text-sm font-medium">{label}</span>
-      <button onClick={() => onChange(!enabled)}
-        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all ${enabled ? "bg-primary" : "bg-muted-foreground/30"}`}>
-        <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${enabled ? "translate-x-6" : "translate-x-1"}`} />
+      <button type="button" role="switch" aria-checked={enabled} aria-label={label} onClick={() => onChange(!enabled)}
+        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 cursor-pointer ${enabled ? "bg-primary" : "bg-muted-foreground/30"}`}>
+        <span className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-sm transition-transform ${enabled ? "translate-x-6" : "translate-x-1"}`} />
       </button>
     </div>
   );
@@ -64,8 +64,8 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Platform Settings</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Global configuration for the Qiravo platform</p>
+          <h1 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">Platform Settings</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Global configuration for the Qiravo platform</p>
         </div>
         <Button onClick={() => saveMut.mutate(form!)} disabled={saveMut.isPending || !isDirty} className="gap-2 h-9">
           <Save className="h-4 w-4" /> {saveMut.isPending ? "Saving…" : isDirty ? "Save changes" : "Saved"}
@@ -73,16 +73,16 @@ export default function SettingsPage() {
       </div>
 
       {form.maintenanceMode && (
-        <div className="flex items-center gap-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 px-5 py-3">
-          <AlertTriangle className="h-5 w-5 text-amber-500 flex-shrink-0" />
+        <div className="flex items-center gap-3 rounded-xl bg-warning/10 border border-warning/40 px-5 py-3">
+          <AlertTriangle className="h-5 w-5 text-warning-ink flex-shrink-0" />
           <div>
-            <p className="text-sm font-semibold text-amber-700 dark:text-amber-400">Maintenance mode is active</p>
-            <p className="text-xs text-amber-600 dark:text-amber-500">Tenants are currently seeing the maintenance page.</p>
+            <p className="text-sm font-semibold text-warning-ink">Maintenance mode is active</p>
+            <p className="text-xs text-warning-ink">Tenants are currently seeing the maintenance page.</p>
           </div>
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* Platform Identity */}
         <Card>
           <CardHeader className="pb-3">
@@ -101,10 +101,10 @@ export default function SettingsPage() {
         </Card>
 
         {/* Maintenance Mode */}
-        <Card className={form.maintenanceMode ? "border-amber-300 dark:border-amber-700" : ""}>
+        <Card className={form.maintenanceMode ? "border-warning/40" : ""}>
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <Wrench className="h-4 w-4 text-amber-500" /> Maintenance Mode
+              <Wrench className="h-4 w-4 text-warning-ink" /> Maintenance Mode
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -124,7 +124,7 @@ export default function SettingsPage() {
         {/* Languages */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2"><Globe className="h-4 w-4 text-blue-500" /> Supported Languages</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><Globe className="size-4 text-muted-foreground" /> Supported Languages</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex flex-wrap gap-2 min-h-[2.5rem]">
@@ -152,7 +152,7 @@ export default function SettingsPage() {
         {/* Currencies */}
         <Card>
           <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2"><DollarSign className="h-4 w-4 text-emerald-500" /> Supported Currencies</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><DollarSign className="size-4 text-muted-foreground" /> Supported Currencies</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex flex-wrap gap-2 min-h-[2.5rem]">

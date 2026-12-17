@@ -41,14 +41,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <SessionProvider session={clientSession}>
       <SubscriptionProvider>
-        <div className="flex h-screen overflow-hidden bg-background">
+        <div className="flex h-dvh overflow-hidden bg-background">
           <Sidebar />
-          <div className="flex flex-1 flex-col overflow-hidden">
+          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
             {impersonatingOrg && <ImpersonationBanner orgName={impersonatingOrg} isSelf={impersonatingIsSelf} />}
             <Header userName={session?.name} orgName={session?.orgName} avatarUrl={avatarUrl} />
             <TrialBanner />
-            <main className="flex-1 overflow-y-auto p-6">
-              {children}
+            <main className="flex-1 overflow-y-auto">
+              <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
             </main>
           </div>
         </div>

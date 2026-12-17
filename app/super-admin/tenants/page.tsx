@@ -113,8 +113,8 @@ export default function TenantsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Tenants</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
+          <h1 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">Tenants</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             {data ? `${data.total} organization${data.total !== 1 ? "s" : ""}` : "Loading…"}
           </p>
         </div>
@@ -132,7 +132,7 @@ export default function TenantsPage() {
               <Input placeholder="Search by name or owner email…" className="pl-9 h-9" value={search}
                 onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
             </div>
-            <Select value={planFilter} onValueChange={(v) => { setPlanFilter(v ?? "all"); setPage(1); }}>
+            <Select items={{ all: "All plans", trial: "Trial", starter: "Starter", pro: "Pro" }} value={planFilter} onValueChange={(v) => { setPlanFilter(v ?? "all"); setPage(1); }}>
               <SelectTrigger className="w-32 h-9"><SelectValue placeholder="Plan" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All plans</SelectItem>
@@ -141,7 +141,7 @@ export default function TenantsPage() {
                 <SelectItem value="pro">Pro</SelectItem>
               </SelectContent>
             </Select>
-            <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v ?? "all"); setPage(1); }}>
+            <Select items={{ all: "All statuses", active: "Active", suspended: "Suspended" }} value={statusFilter} onValueChange={(v) => { setStatusFilter(v ?? "all"); setPage(1); }}>
               <SelectTrigger className="w-32 h-9"><SelectValue placeholder="Status" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All statuses</SelectItem>
@@ -210,7 +210,7 @@ export default function TenantsPage() {
                         <p className="font-medium text-sm">{t.name}</p>
                         {t.ownerEmail && <p className="text-xs text-muted-foreground">{t.ownerEmail}</p>}
                         {t.country && <p className="text-xs text-muted-foreground">{t.country}</p>}
-                        {t.billingExempt && <Badge variant="outline" className="text-[10px] py-0 mt-0.5 text-amber-600 border-amber-200">billing exempt</Badge>}
+                        {t.billingExempt && <Badge variant="outline" className="text-[10px] py-0 mt-0.5 text-warning-ink border-warning/40">billing exempt</Badge>}
                       </div>
                     </TableCell>
                     <TableCell><PlanBadge plan={t.plan} /></TableCell>
@@ -218,7 +218,7 @@ export default function TenantsPage() {
                     <TableCell className="text-right tabular-nums text-sm">{t.assetCount}</TableCell>
                     <TableCell className="text-right tabular-nums text-sm">{t.bookingCount}</TableCell>
                     <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                      {t.lastLoginAt ? formatDistanceToNow(new Date(t.lastLoginAt), { addSuffix: true }) : <span className="text-amber-600">Never</span>}
+                      {t.lastLoginAt ? formatDistanceToNow(new Date(t.lastLoginAt), { addSuffix: true }) : <span className="text-warning-ink">Never</span>}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                       {format(new Date(t.createdAt), "MMM d, yyyy")}
@@ -232,12 +232,12 @@ export default function TenantsPage() {
                           <LogIn className="h-3.5 w-3.5" />
                         </Button>
                         {t.status === "active" ? (
-                          <Button variant="ghost" size="icon" className="h-7 w-7 text-amber-600" title="Suspend"
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-warning-ink" title="Suspend"
                             onClick={() => { patchMut.mutate({ id: t.id, body: { action: "suspend" } }); toast.success(`${t.name} suspended`); }}>
                             <Ban className="h-3.5 w-3.5" />
                           </Button>
                         ) : (
-                          <Button variant="ghost" size="icon" className="h-7 w-7 text-emerald-600" title="Reactivate"
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-success" title="Reactivate"
                             onClick={() => { patchMut.mutate({ id: t.id, body: { action: "reactivate" } }); toast.success(`${t.name} reactivated`); }}>
                             <RefreshCw className="h-3.5 w-3.5" />
                           </Button>
@@ -262,7 +262,7 @@ export default function TenantsPage() {
           <span>Showing {(page - 1) * 20 + 1}–{Math.min(page * 20, data.total)} of {data.total}</span>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>← Previous</Button>
-            <Button variant="outline" size="sm" disabled={page * 20 >= data.total} onClick={() => setPage((p) => p + 1)}>Next →</Button>
+            <Button variant="outline" size="sm" disabled={page * 20 >= data.total} onClick={() => setPage((p) => p + 1)}>Next</Button>
           </div>
         </div>
       )}
@@ -399,7 +399,7 @@ export default function TenantsPage() {
           <DialogHeader><DialogTitle className="text-destructive flex items-center gap-2"><Trash2 className="h-4 w-4" /> Delete Tenant</DialogTitle></DialogHeader>
           <div className="space-y-4 py-2">
             <div className="rounded-lg bg-destructive/10 border border-destructive/20 p-3 text-sm text-destructive">
-              This permanently deletes <strong>{confirmDelete?.name}</strong> and ALL their data — users, assets, bookings, invoices, payments. Cannot be undone.
+              This permanently deletes <strong>{confirmDelete?.name}</strong> and ALL their data, users, assets, bookings, invoices, payments. Cannot be undone.
             </div>
             <div className="space-y-1.5">
               <Label className="text-sm">Type <strong>{confirmDelete?.name}</strong> to confirm</Label>
@@ -429,7 +429,7 @@ export default function TenantsPage() {
             ))}
             <div className="space-y-1.5">
               <Label className="text-sm">Plan</Label>
-              <Select value={createForm.plan} onValueChange={(v) => setCreateForm((f) => ({ ...f, plan: v ?? "trial" }))}>
+              <Select items={{ trial: "Trial", starter: "Starter", pro: "Pro" }} value={createForm.plan} onValueChange={(v) => setCreateForm((f) => ({ ...f, plan: v ?? "trial" }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="trial">Trial</SelectItem>

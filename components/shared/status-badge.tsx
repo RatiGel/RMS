@@ -1,43 +1,82 @@
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { AssetStatus, BookingStatus, InvoiceStatus } from "@/types";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/language-context";
 
-const assetStatusClass: Record<AssetStatus, string> = {
-  available: "bg-green-100 text-green-800 border-green-200",
-  rented: "bg-blue-100 text-blue-800 border-blue-200",
-  maintenance: "bg-yellow-100 text-yellow-800 border-yellow-200",
-  retired: "bg-gray-100 text-gray-800 border-gray-200",
+/**
+ * Semantic tones from design-system/MASTER.md. Color is always paired with a
+ * text label; the leading dot is the one place dots are allowed, since it
+ * carries real state.
+ */
+export type StatusTone = "success" | "brand" | "info" | "warning" | "danger" | "neutral";
+
+const toneClass: Record<StatusTone, { pill: string; dot: string }> = {
+  success: { pill: "bg-success/10 text-success", dot: "bg-success" },
+  brand: { pill: "bg-brand/14 text-brand-ink", dot: "bg-brand" },
+  info: { pill: "bg-info/10 text-info", dot: "bg-info" },
+  warning: { pill: "bg-warning/14 text-warning-ink", dot: "bg-warning" },
+  danger: { pill: "bg-destructive/10 text-destructive", dot: "bg-destructive" },
+  neutral: { pill: "bg-muted text-muted-foreground", dot: "bg-muted-foreground/60" },
 };
 
-const bookingStatusClass: Record<BookingStatus, string> = {
-  draft: "bg-gray-100 text-gray-800 border-gray-200",
-  confirmed: "bg-purple-100 text-purple-800 border-purple-200",
-  active: "bg-blue-100 text-blue-800 border-blue-200",
-  returned: "bg-green-100 text-green-800 border-green-200",
-  cancelled: "bg-red-100 text-red-800 border-red-200",
+export function StatusPill({
+  tone,
+  children,
+  className,
+}: {
+  tone: StatusTone;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const t = toneClass[tone];
+  return (
+    <span
+      className={cn(
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap",
+        t.pill,
+        className
+      )}
+    >
+      <span aria-hidden className={cn("size-1.5 rounded-full", t.dot)} />
+      {children}
+    </span>
+  );
+}
+
+export const assetTone: Record<AssetStatus, StatusTone> = {
+  available: "success",
+  rented: "brand",
+  maintenance: "warning",
+  retired: "neutral",
 };
 
-const invoiceStatusClass: Record<InvoiceStatus, string> = {
-  unpaid: "bg-yellow-100 text-yellow-800 border-yellow-200",
-  partial: "bg-orange-100 text-orange-800 border-orange-200",
-  paid: "bg-green-100 text-green-800 border-green-200",
-  overdue: "bg-red-100 text-red-800 border-red-200",
+export const bookingTone: Record<BookingStatus, StatusTone> = {
+  draft: "neutral",
+  confirmed: "info",
+  active: "brand",
+  returned: "success",
+  cancelled: "danger",
+};
+
+export const invoiceTone: Record<InvoiceStatus, StatusTone> = {
+  unpaid: "warning",
+  partial: "info",
+  paid: "success",
+  overdue: "danger",
 };
 
 export function AssetStatusBadge({ status }: { status: AssetStatus }) {
   const { t } = useLanguage();
-  return <Badge variant="outline" className={cn("font-normal", assetStatusClass[status])}>{t.status.asset[status]}</Badge>;
+  return <StatusPill tone={assetTone[status]}>{t.status.asset[status]}</StatusPill>;
 }
 
 export function BookingStatusBadge({ status }: { status: BookingStatus }) {
   const { t } = useLanguage();
-  return <Badge variant="outline" className={cn("font-normal", bookingStatusClass[status])}>{t.status.booking[status]}</Badge>;
+  return <StatusPill tone={bookingTone[status]}>{t.status.booking[status]}</StatusPill>;
 }
 
 export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
   const { t } = useLanguage();
-  return <Badge variant="outline" className={cn("font-normal", invoiceStatusClass[status])}>{t.status.invoice[status]}</Badge>;
+  return <StatusPill tone={invoiceTone[status]}>{t.status.invoice[status]}</StatusPill>;
 }

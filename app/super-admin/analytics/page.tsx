@@ -1,24 +1,36 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { fetchJson } from "@/lib/fetch-json";
+import { ErrorState } from "@/components/shared/panel";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LineChart, Line, BarChart, Bar, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { DollarSign, TrendingUp, CalendarDays, BarChart3 } from "lucide-react";
 import { PlanBadge } from "@/components/super-admin/status-badges";
-import { KpiCard } from "@/components/dashboard/kpi-card";
+import { KpiCard, KpiStrip } from "@/components/dashboard/kpi-card";
 
 export default function AnalyticsPage() {
-  const { data, isLoading } = useQuery({
+  const { data, isError, refetch } = useQuery({
     queryKey: ["sa-analytics"],
-    queryFn: () => fetch("/api/super-admin/analytics").then((r) => r.json()),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    queryFn: () => fetchJson<any>("/api/super-admin/analytics"),
   });
 
-  if (isLoading || !data) return (
+  if (isError && !data) return (
+    <ErrorState
+      title="Could not load analytics"
+      body="The analytics API did not respond. Check the database connection and try again."
+      retryLabel="Try again"
+      onRetry={() => refetch()}
+    />
+  );
+
+  if (!data) return (
     <div className="space-y-6">
       <Skeleton className="h-8 w-48" />
-      <div className="grid grid-cols-2 gap-4">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-72 rounded-xl" />)}</div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-72 rounded-xl" />)}</div>
     </div>
   );
 
@@ -31,20 +43,20 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Platform Analytics</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Revenue, bookings, and growth metrics across all tenants</p>
+        <h1 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">Platform Analytics</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Revenue, bookings, and growth metrics across all tenants</p>
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-4 gap-4">
+      <KpiStrip>
         <KpiCard title="Total Revenue (12mo)" value={`$${totalRevenue.toLocaleString()}`} icon={DollarSign} color="green"
-          change={mrrGrowth !== null ? `${mrrGrowth > 0 ? "+" : ""}${mrrGrowth}% vs last month` : "No comparison"} changeType={mrrGrowth !== null && mrrGrowth >= 0 ? "positive" : "negative"} />
+          change={mrrGrowth !== null ? `${mrrGrowth > 0 ? "+" : ""}${mrrGrowth}% vs last month` : "No comparison yet"} changeType={mrrGrowth === null ? "neutral" : mrrGrowth >= 0 ? "positive" : "negative"} />
         <KpiCard title="Current MRR" value={`$${(latestMonth?.revenue ?? 0).toLocaleString()}`} icon={TrendingUp} color="blue" change="This month" changeType="neutral" />
         <KpiCard title="Total Bookings (12mo)" value={totalBookings.toLocaleString()} icon={CalendarDays} color="indigo" change="All tenants" changeType="neutral" />
         <KpiCard title="Revenue Tenants" value={String(data.perTenant?.length ?? 0)} icon={BarChart3} color="orange" change="With paid invoices" changeType="neutral" />
-      </div>
+      </KpiStrip>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {/* MRR chart */}
         <Card>
           <CardHeader className="pb-2">
@@ -56,15 +68,15 @@ export default function AnalyticsPage() {
               <AreaChart data={data.mrrHistory} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="mrrGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--color-brand)" stopOpacity={0.14} />
+                    <stop offset="95%" stopColor="var(--color-brand)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
-                <Tooltip formatter={(v) => [`$${Number(v).toLocaleString()}`, "Revenue"]} contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(var(--border))", background: "hsl(var(--card))" }} />
-                <Area type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#mrrGrad)" dot={false} />
+                <Tooltip formatter={(v) => [`$${Number(v).toLocaleString()}`, "Revenue"]} contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid var(--color-border)", background: "var(--color-card)" }} />
+                <Area type="monotone" dataKey="revenue" stroke="var(--color-brand)" strokeWidth={2} fill="url(#mrrGrad)" dot={false} />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
@@ -82,8 +94,8 @@ export default function AnalyticsPage() {
                 <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
                 <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(var(--border))", background: "hsl(var(--card))" }} />
-                <Bar dataKey="count" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} name="Bookings" />
+                <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid var(--color-border)", background: "var(--color-card)" }} />
+                <Bar dataKey="count" fill="var(--color-primary)" radius={[3, 3, 0, 0]} name="Bookings" />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -102,10 +114,10 @@ export default function AnalyticsPage() {
               <CartesianGrid strokeDasharray="3 3" className="stroke-border" vertical={false} />
               <XAxis dataKey="month" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid hsl(var(--border))", background: "hsl(var(--card))" }} />
+              <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, border: "1px solid var(--color-border)", background: "var(--color-card)" }} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Line type="monotone" dataKey="cumulative" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} name="Total tenants" />
-              <Line type="monotone" dataKey="count" stroke="hsl(142 76% 36%)" strokeWidth={2} dot={false} strokeDasharray="4 4" name="New this month" />
+              <Line type="monotone" dataKey="cumulative" stroke="var(--color-primary)" strokeWidth={2} dot={false} name="Total tenants" />
+              <Line type="monotone" dataKey="count" stroke="var(--color-chart-3)" strokeWidth={2} dot={false} strokeDasharray="4 4" name="New this month" />
             </LineChart>
           </ResponsiveContainer>
         </CardContent>

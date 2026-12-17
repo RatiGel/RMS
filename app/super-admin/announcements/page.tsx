@@ -63,8 +63,8 @@ export default function AnnouncementsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Announcements</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Manage dashboard banners for tenant organizations</p>
+          <h1 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">Announcements</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Manage dashboard banners for tenant organizations</p>
         </div>
         <Button onClick={openCreate} className="gap-2 h-9"><Plus className="h-4 w-4" /> Create Banner</Button>
       </div>
@@ -83,7 +83,7 @@ export default function AnnouncementsPage() {
           {active.length > 0 && (
             <div>
               <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">Active ({active.length})</h2>
-              <Card className="border-emerald-200 dark:border-emerald-800/50">
+              <Card className="border-success/40">
                 <CardContent className="p-0">
                   <Table>
                     <TableBody>
@@ -121,7 +121,7 @@ export default function AnnouncementsPage() {
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label>Audience</Label>
-                <Select value={form.target} onValueChange={(v) => setForm((f) => ({ ...f, target: v ?? "all" }))}>
+                <Select items={{ all: "All tenants", plan: "By plan", tenant: "Specific tenant" }} value={form.target} onValueChange={(v) => setForm((f) => ({ ...f, target: v ?? "all" }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All tenants</SelectItem>
@@ -133,7 +133,7 @@ export default function AnnouncementsPage() {
               {form.target === "plan" && (
                 <div className="space-y-1.5">
                   <Label>Plan</Label>
-                  <Select value={form.planTarget} onValueChange={(v) => setForm((f) => ({ ...f, planTarget: v ?? "" }))}>
+                  <Select items={{ trial: "Trial", starter: "Starter", pro: "Pro" }} value={form.planTarget} onValueChange={(v) => setForm((f) => ({ ...f, planTarget: v ?? "" }))}>
                     <SelectTrigger><SelectValue placeholder="Select…" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="trial">Trial</SelectItem>
@@ -181,7 +181,7 @@ function AnnouncementRow({ a, onEdit, onDelete }: { a: Ann; onEdit: (a: Ann) => 
   return (
     <TableRow className="group">
       <TableCell className="pl-5 w-8">
-        <div className={`h-2 w-2 rounded-full flex-shrink-0 ${a.active ? "bg-emerald-500" : "bg-muted-foreground/30"}`} />
+        <div className={`h-2 w-2 rounded-full flex-shrink-0 ${a.active ? "bg-success" : "bg-muted-foreground/30"}`} />
       </TableCell>
       <TableCell className="py-3">
         <p className="font-medium text-sm">{a.title}</p>

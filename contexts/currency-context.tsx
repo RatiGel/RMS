@@ -13,26 +13,33 @@ interface CurrencyContextValue {
 
 const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 
-const CURRENCY_CONFIG: Record<Currency, { locale: string; symbol: string }> = {
-  USD: { locale: "en-US", symbol: "$" },
-  GEL: { locale: "ka-GE", symbol: "₾" },
+const CURRENCY_CONFIG: Record<Currency, { symbol: string }> = {
+  USD: { symbol: "$" },
+  GEL: { symbol: "₾" },
 };
+
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+/**
+ * Deterministic money format. Chrome has no ka-GE locale data (it prints "GEL 8,420"),
+ * Node does ("8 420 ₾"), so GEL is built by hand in the Georgian convention: "8 420 ₾".
+ */
+export function formatMoney(amount: number, currency: Currency): string {
+  if (currency === "USD") return usd.format(amount);
+  return `${grouped.format(amount).replace(/,/g, "\u00a0")}\u00a0₾`;
+}
 
 export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [currency, setCurrency] = useState<Currency>("GEL");
 
   const value = useMemo(() => {
-    const { locale, symbol } = CURRENCY_CONFIG[currency];
-    const formatter = new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    });
+    const { symbol } = CURRENCY_CONFIG[currency];
     return {
       currency,
       setCurrency,
       currencySymbol: symbol,
-      formatCurrency: (amount: number) => formatter.format(amount),
+      formatCurrency: (amount: number) => formatMoney(amount, currency),
     };
   }, [currency]);
 

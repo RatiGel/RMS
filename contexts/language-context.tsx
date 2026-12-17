@@ -21,6 +21,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (saved && saved in translations) _setLocale(saved);
   }, []);
 
+  // Keep <html lang> in step so screen readers and :lang() font rules follow the UI language
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
   function setLocale(loc: Locale) {
     _setLocale(loc);
     localStorage.setItem(STORAGE_KEY, loc);

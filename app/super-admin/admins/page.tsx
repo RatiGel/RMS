@@ -57,8 +57,8 @@ export default function AdminsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Admin Accounts</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Manage super admin access and permissions</p>
+          <h1 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">Admin Accounts</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Manage super admin access and permissions</p>
         </div>
         <Button onClick={() => setInviteOpen(true)} className="gap-2 h-9"><Plus className="h-4 w-4" /> Add Admin</Button>
       </div>
@@ -71,7 +71,7 @@ export default function AdminsPage() {
           </div>
           <div>
             <span className="font-semibold">Owner</span>
-            <span className="text-muted-foreground ml-1.5">— full access to all super admin functions</span>
+            <span className="text-muted-foreground ml-1.5">: full access to all super admin functions</span>
           </div>
         </div>
         <div className="flex items-center gap-2 text-sm">
@@ -80,7 +80,7 @@ export default function AdminsPage() {
           </div>
           <div>
             <span className="font-semibold">Support</span>
-            <span className="text-muted-foreground ml-1.5">— view and impersonate only; cannot delete, change plans, or edit settings</span>
+            <span className="text-muted-foreground ml-1.5">: view and impersonate only; cannot delete, change plans, or edit settings</span>
           </div>
         </div>
       </div>
@@ -88,8 +88,8 @@ export default function AdminsPage() {
       {isLoading ? (
         <div className="space-y-3">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-16" />)}</div>
       ) : (
-        <Card>
-          <CardContent className="p-0">
+        <Card className="py-0">
+          <CardContent className="px-0">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -120,17 +120,17 @@ export default function AdminsPage() {
                     <TableCell><RoleBadge role={admin.superAdminRole} /></TableCell>
                     <TableCell>
                       {admin.mfaEnabled ? (
-                        <span className="flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400">
+                        <span className="flex items-center gap-1.5 text-xs text-success">
                           <CheckCircle2 className="h-3.5 w-3.5" /> Configured
                         </span>
                       ) : (
-                        <span className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+                        <span className="flex items-center gap-1.5 text-xs text-warning-ink">
                           <XCircle className="h-3.5 w-3.5" /> Not set
                         </span>
                       )}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
-                      {admin.lastLoginAt ? formatDistanceToNow(new Date(admin.lastLoginAt), { addSuffix: true }) : <span className="text-amber-600">Never</span>}
+                      {admin.lastLoginAt ? formatDistanceToNow(new Date(admin.lastLoginAt), { addSuffix: true }) : <span className="text-warning-ink">Never</span>}
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
                       {format(new Date(admin.createdAt), "MMM d, yyyy")}
@@ -167,13 +167,13 @@ export default function AdminsPage() {
             ))}
             <div className="space-y-1.5">
               <Label>Role</Label>
-              <Select value={form.superAdminRole} onValueChange={(v) => setForm((f) => ({ ...f, superAdminRole: v ?? "support" }))}>
+              <Select items={{ owner: "Owner, full access", support: "Support, view & impersonate only" }} value={form.superAdminRole} onValueChange={(v) => setForm((f) => ({ ...f, superAdminRole: v ?? "support" }))}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="owner">Owner — full access</SelectItem>
-                  <SelectItem value="support">Support — view & impersonate only</SelectItem>
+                  <SelectItem value="owner">Owner, full access</SelectItem>
+                  <SelectItem value="support">Support, view & impersonate only</SelectItem>
                 </SelectContent>
               </Select>
             </div>

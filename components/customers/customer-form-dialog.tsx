@@ -64,7 +64,7 @@ export function CustomerFormDialog({ open, onOpenChange, customer, onSave }: Cus
             </div>
             <div className="space-y-1.5">
               <Label>{t.customers.idType}</Label>
-              <Select value={form.idType} onValueChange={(v) => setForm((p) => ({ ...p, idType: v as Customer["idType"] }))}>
+              <Select items={{ national_id: t.customers.nationalId, passport: t.customers.passport, drivers_license: t.customers.driversLicense }} value={form.idType} onValueChange={(v) => setForm((p) => ({ ...p, idType: v as Customer["idType"] }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="national_id">{t.customers.nationalId}</SelectItem>

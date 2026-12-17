@@ -1,25 +1,34 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
+import { Onest, Geist_Mono, Noto_Sans_Georgian } from "next/font/google";
 import { LanguageProvider } from "@/contexts/language-context";
 import { CurrencyProvider } from "@/contexts/currency-context";
 import { Providers } from "@/app/providers";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+// Onest covers Latin + full Cyrillic (ru). Noto Sans Georgian sits second in the
+// stack so ka text renders in a designed face. Geist Mono is for codes and IDs.
+const onest = Onest({
+  variable: "--font-onest",
+  subsets: ["latin", "cyrillic"],
+  display: "swap",
+});
+
+const georgian = Noto_Sans_Georgian({
+  variable: "--font-georgian",
+  subsets: ["georgian"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Qiravo — Rental Management System",
-  description: "Manage your rental assets, bookings, customers, and invoices",
+  title: "Qiravo · Rental management",
+  description: "Inventory, bookings, customers and invoices for rental businesses, in one workspace.",
 };
 
 export default function RootLayout({
@@ -31,7 +40,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${jakarta.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${onest.variable} ${georgian.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <Providers>

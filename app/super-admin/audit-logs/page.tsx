@@ -66,8 +66,8 @@ export default function AuditLogsPage() {
     <div className="space-y-5">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Audit Logs</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Complete trail of all super admin actions</p>
+          <h1 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">Audit Logs</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Complete trail of all super admin actions</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" className="h-9 gap-2" onClick={() => setShowFilters(!showFilters)}>
@@ -109,8 +109,8 @@ export default function AuditLogsPage() {
           <p className="text-sm mt-1">Actions will appear here as they happen</p>
         </div>
       ) : (
-        <Card>
-          <CardContent className="p-0">
+        <Card className="py-0">
+          <CardContent className="px-0">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -129,7 +129,7 @@ export default function AuditLogsPage() {
                     </TableCell>
                     <TableCell className="text-sm font-medium">{log.adminName}</TableCell>
                     <TableCell><ActionBadge action={log.action} /></TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{log.targetName ?? "—"}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{log.targetName ?? "-"}</TableCell>
                     <TableCell className="pr-5 max-w-[200px] truncate text-xs text-muted-foreground font-mono">
                       {log.metadata ? JSON.stringify(log.metadata) : ""}
                     </TableCell>
@@ -146,7 +146,7 @@ export default function AuditLogsPage() {
           <span>Page {page} of {Math.ceil(data.total / 50)} ({data.total} total)</span>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" disabled={page === 1} onClick={() => setPage((p) => p - 1)}>← Previous</Button>
-            <Button variant="outline" size="sm" disabled={page * 50 >= data.total} onClick={() => setPage((p) => p + 1)}>Next →</Button>
+            <Button variant="outline" size="sm" disabled={page * 50 >= data.total} onClick={() => setPage((p) => p + 1)}>Next</Button>
           </div>
         </div>
       )}

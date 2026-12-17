@@ -1,62 +1,52 @@
-const features = [
-  "Track rental assets in real-time",
-  "Manage bookings and prevent conflicts",
-  "Auto-generate invoices and payments",
-  "Multi-user team collaboration",
+import Link from "next/link";
+
+// Real product facts only: plans, currencies and languages that exist in the app.
+const facts = [
+  { k: "Inventory", v: "Assets, categories, daily rates, deposits" },
+  { k: "Bookings", v: "Availability checks, month and timeline calendar" },
+  { k: "Invoicing", v: "Auto-numbered invoices, partial payments, overdue tracking" },
+  { k: "Local", v: "GEL and USD, English, Georgian and Russian" },
 ];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-2">
-      {/* Left branding panel */}
-      <div className="hidden lg:flex flex-col px-12 py-16 text-white relative overflow-hidden brand-gradient">
-        <div className="absolute -top-32 -right-32 h-[32rem] w-[32rem] rounded-full bg-white/5 pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 h-80 w-80 rounded-full bg-purple-800/50 pointer-events-none" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[28rem] w-[28rem] rounded-full bg-indigo-500/20 pointer-events-none blur-3xl" />
+    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      {/* Ink panel: same surface in both themes */}
+      <aside className="relative hidden flex-col justify-between bg-[oklch(0.2_0.012_262)] px-12 py-10 text-[oklch(0.93_0.004_260)] [--q-mark-hole:oklch(0.2_0.012_262)] lg:flex dark:bg-[oklch(0.135_0.006_262)] dark:[--q-mark-hole:oklch(0.135_0.006_262)]">
+        <Link href="/" className="inline-flex w-fit items-center gap-2">
+          <span aria-hidden className="q-mark q-mark-inverse" />
+          <span className="text-[0.9375rem] font-semibold tracking-[-0.02em] text-white">Qiravo</span>
+        </Link>
 
-        <div className="relative z-10 flex flex-col">
-          <div className="font-extrabold text-2xl tracking-tight">Qiravo</div>
-          <div className="text-[10px] text-white/50 uppercase tracking-widest font-medium mt-0.5">
-            Rental System
-          </div>
-        </div>
-
-        <div className="relative z-10 flex-1 flex flex-col justify-center mt-16">
-          <h1 className="text-4xl font-bold leading-snug tracking-tight mb-4">
-            Manage your rentals<br />with confidence.
+        <div className="max-w-md">
+          <h1 className="text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.035em] text-white">
+            Run the rental desk from one screen.
           </h1>
-          <p className="text-white/65 text-base leading-relaxed max-w-xs">
-            Assets, bookings, customers, and invoices — unified in one clean workspace.
-          </p>
-
-          <ul className="mt-10 space-y-3.5">
-            {features.map((f) => (
-              <li key={f} className="flex items-center gap-3 text-sm text-white/80">
-                <div className="h-5 w-5 rounded-full bg-white/15 flex items-center justify-center flex-shrink-0">
-                  <svg viewBox="0 0 10 10" className="h-2.5 w-2.5 text-white" fill="none" stroke="currentColor" strokeWidth="2">
-                    <polyline points="2,5 4.5,7.5 8,3" />
-                  </svg>
-                </div>
-                {f}
-              </li>
+          <dl className="mt-10 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+            {facts.map((f) => (
+              <div key={f.k} className="border-t border-white/12 pt-3">
+                <dt className="text-sm font-medium text-white">{f.k}</dt>
+                <dd className="mt-1 text-[0.8125rem] leading-relaxed text-white/55">{f.v}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         </div>
 
-        <p className="relative z-10 text-xs text-white/30">
-          &copy; {new Date().getFullYear()} Qiravo. All rights reserved.
-        </p>
-      </div>
+        <p className="text-xs text-white/40">&copy; {new Date().getFullYear()} Qiravo</p>
+      </aside>
 
-      {/* Right form panel */}
-      <div className="flex min-h-screen items-center justify-center bg-background p-6">
-        <div className="w-full max-w-md">
-          <div className="flex lg:hidden items-center mb-8">
-            <span className="font-extrabold text-xl tracking-tight brand-text">Qiravo</span>
-          </div>
-          {children}
+      {/* Form */}
+      <main className="flex min-h-dvh flex-col bg-background">
+        <div className="flex h-14 items-center px-6 lg:hidden">
+          <Link href="/" className="inline-flex items-center gap-2">
+            <span aria-hidden className="q-mark" />
+            <span className="text-[0.9375rem] font-semibold tracking-[-0.02em]">Qiravo</span>
+          </Link>
         </div>
-      </div>
+        <div className="flex flex-1 items-center justify-center px-6 py-10">
+          <div className="w-full max-w-[400px]">{children}</div>
+        </div>
+      </main>
     </div>
   );
 }

@@ -22,7 +22,7 @@ export default function RegisterPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight">Create account</h1>
+        <h1 className="text-2xl font-semibold tracking-[-0.025em]">Create account</h1>
         <p className="text-sm text-muted-foreground">Set up your organization and get started with Qiravo</p>
       </div>
 
@@ -69,7 +69,7 @@ export default function RegisterPage() {
           {state?.errors?.password && (
             <ul className="text-xs text-destructive space-y-0.5">
               {state.errors.password.map((e) => (
-                <li key={e}>— {e}</li>
+                <li key={e}>, {e}</li>
               ))}
             </ul>
           )}
@@ -115,13 +115,13 @@ export default function RegisterPage() {
               onClick={addCategory}
               className="w-full h-9 text-xs cursor-pointer"
             >
-              <Plus className="h-3.5 w-3.5 mr-1.5" />
+              <Plus className="size-3.5" />
               Add another category
             </Button>
           </div>
         </div>
 
-        <Button type="submit" className="w-full h-10 font-semibold" disabled={pending}>
+        <Button type="submit" className="w-full h-10" disabled={pending}>
           {pending ? "Creating account…" : "Create account"}
         </Button>
       </form>
@@ -148,11 +148,11 @@ export default function RegisterPage() {
       <div className="text-sm text-muted-foreground text-center space-y-1.5">
         <p>
           Already have an account?{" "}
-          <Link href="/login" className="text-primary hover:underline font-semibold">Sign in</Link>
+          <Link href="/login" className="font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground">Sign in</Link>
         </p>
         <p>
           Have an invite code?{" "}
-          <Link href="/join" className="text-primary hover:underline font-semibold">Join organization</Link>
+          <Link href="/join" className="font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground">Join organization</Link>
         </p>
       </div>
     </div>

@@ -32,7 +32,7 @@ export default function LoginPage() {
   return (
     <div className="space-y-6">
       <div className="space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight">Sign in</h1>
+        <h1 className="text-2xl font-semibold tracking-[-0.025em]">Sign in</h1>
         <p className="text-sm text-muted-foreground">Enter your email and password to access Qiravo</p>
       </div>
 
@@ -82,18 +82,18 @@ export default function LoginPage() {
           )}
         </div>
 
-        <Button type="submit" className="w-full h-10 font-semibold" disabled={pending}>
+        <Button type="submit" className="w-full h-10" disabled={pending}>
           {pending ? "Signing in…" : "Sign in"}
         </Button>
       </form>
 
       <p className="text-sm text-muted-foreground text-center">
         No account?{" "}
-        <Link href="/register" className="text-primary hover:underline font-semibold">
+        <Link href="/register" className="font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground">
           Create one
         </Link>
         {" · "}
-        <Link href="/join" className="text-primary hover:underline font-semibold">
+        <Link href="/join" className="font-medium text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground">
           Join org
         </Link>
       </p>

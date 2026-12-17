@@ -1,9 +1,12 @@
+import type { Locale } from "@/lib/i18n/translations";
+import { formatShortDate } from "@/lib/i18n/dates";
+
 export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(amount);
 }
 
-export function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+export function formatDate(dateStr: string, locale: Locale = "en"): string {
+  return formatShortDate(new Date(dateStr), locale);
 }
 
 export function daysBetween(start: string, end: string): number {
