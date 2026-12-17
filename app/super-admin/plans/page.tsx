@@ -83,8 +83,8 @@ export default function PlansPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Plans</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Manage pricing tiers and tenant assignments</p>
+          <h1 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">Plans</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Manage pricing tiers and tenant assignments</p>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => setExtendOpen(true)}>Extend Trial</Button>
@@ -94,7 +94,7 @@ export default function PlansPage() {
       </div>
 
       {/* Plan cards */}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {plans?.map((plan) => {
           const Icon = PLAN_ICONS[plan.id] ?? Package;
           return (
@@ -148,7 +148,7 @@ export default function PlansPage() {
                   <div className="space-y-1">
                     {plan.features.map((f) => (
                       <div key={f} className="flex items-center gap-1.5 text-xs">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-success flex-shrink-0" />
                         <span className="capitalize">{f.replace("_", " ")}</span>
                       </div>
                     ))}
@@ -169,7 +169,7 @@ export default function PlansPage() {
         {showBillingExempt && (
           <Card className="mt-3">
             <CardContent className="p-4">
-              <p className="text-sm text-muted-foreground mb-3">Mark specific tenants as billing exempt — they keep their plan without paying.</p>
+              <p className="text-sm text-muted-foreground mb-3">Mark specific tenants as billing exempt, they keep their plan without paying.</p>
               <div className="flex gap-2 max-w-md">
                 <Input placeholder="Tenant ID (ObjectId)" value={billingTenantId} onChange={(e) => setBillingTenantId(e.target.value)} className="font-mono text-sm" />
                 <Button size="sm" variant="outline" onClick={() => billingMut.mutate({ tenantId: billingTenantId, billingExempt: true })} disabled={!billingTenantId}>Exempt</Button>
@@ -216,7 +216,7 @@ export default function PlansPage() {
             <div className="space-y-1.5"><Label>Tenant ID</Label><Input className="font-mono" value={assignTenantId} onChange={(e) => setAssignTenantId(e.target.value)} placeholder="MongoDB ObjectId" /></div>
             <div className="space-y-1.5">
               <Label>Plan</Label>
-              <Select value={assignPlan} onValueChange={(v) => setAssignPlan(v ?? "starter")}>
+              <Select items={{ trial: "Trial", starter: "Starter", pro: "Pro" }} value={assignPlan} onValueChange={(v) => setAssignPlan(v ?? "starter")}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent><SelectItem value="trial">Trial</SelectItem><SelectItem value="starter">Starter</SelectItem><SelectItem value="pro">Pro</SelectItem></SelectContent>
               </Select>

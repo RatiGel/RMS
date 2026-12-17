@@ -21,6 +21,7 @@ import { enUS } from "date-fns/locale/en-US";
 import { ChevronLeft, ChevronRight, CalendarDays, Rows3 } from "lucide-react";
 import { Booking, BookingStatus } from "@/types";
 import { Button } from "@/components/ui/button";
+import { Segmented } from "@/components/shared/segmented";
 import { Card, CardContent } from "@/components/ui/card";
 import { BookingStatusBadge } from "@/components/shared/status-badge";
 import { cn } from "@/lib/utils";
@@ -33,13 +34,21 @@ const dateFnsLocales: Record<Locale, DateFnsLocale> = { en: enUS, ka, ru };
 
 type CalStrings = Translations["bookings"]["calendar"];
 
-// Status colors for calendar bars (matches status-badge palette).
+// Calendar bars use the same semantic tones as StatusPill (design-system/MASTER.md).
+// Left edge carries the solid tone; the body stays light so names stay readable.
 const statusBar: Record<BookingStatus, string> = {
-  draft: "bg-gray-200 text-gray-800 border-gray-300",
-  confirmed: "bg-purple-200 text-purple-900 border-purple-300",
-  active: "bg-blue-200 text-blue-900 border-blue-300",
-  returned: "bg-green-200 text-green-900 border-green-300",
-  cancelled: "bg-red-200 text-red-900 border-red-300",
+  draft: "bg-muted text-muted-foreground border-l-muted-foreground/50",
+  confirmed: "bg-info/12 text-foreground border-l-info",
+  active: "bg-brand/16 text-foreground border-l-brand",
+  returned: "bg-success/12 text-foreground border-l-success",
+  cancelled: "bg-destructive/10 text-destructive border-l-destructive",
+};
+const statusSwatch: Record<BookingStatus, string> = {
+  draft: "bg-muted-foreground/50",
+  confirmed: "bg-info",
+  active: "bg-brand",
+  returned: "bg-success",
+  cancelled: "bg-destructive",
 };
 
 type CalView = "month" | "timeline";
@@ -76,40 +85,27 @@ export function BookingCalendar({ bookings }: BookingCalendarProps) {
         {/* Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setCursor((c) => addMonths(c, -1))}>
-              <ChevronLeft className="h-4 w-4" />
+            <Button variant="outline" size="icon-sm" aria-label="Previous month" onClick={() => setCursor((c) => addMonths(c, -1))}>
+              <ChevronLeft className="size-4" />
             </Button>
-            <span className="text-sm font-semibold w-36 text-center tabular-nums">{monthLabel}</span>
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={() => setCursor((c) => addMonths(c, 1))}>
-              <ChevronRight className="h-4 w-4" />
+            <span className="w-36 text-center text-sm font-semibold tabular-nums first-letter:uppercase">{monthLabel}</span>
+            <Button variant="outline" size="icon-sm" aria-label="Next month" onClick={() => setCursor((c) => addMonths(c, 1))}>
+              <ChevronRight className="size-4" />
             </Button>
-            <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => setCursor(startOfDay(new Date()))}>
+            <Button variant="ghost" size="sm" onClick={() => setCursor(startOfDay(new Date()))}>
               {c.today}
             </Button>
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg border p-0.5">
-            <button
-              type="button"
-              onClick={() => setView("month")}
-              className={cn(
-                "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                view === "month" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent"
-              )}
-            >
-              <CalendarDays className="h-3.5 w-3.5" /> {c.month}
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("timeline")}
-              className={cn(
-                "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                view === "timeline" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent"
-              )}
-            >
-              <Rows3 className="h-3.5 w-3.5" /> {c.timeline}
-            </button>
-          </div>
+          <Segmented
+            label={c.timeline}
+            value={view}
+            onChange={setView}
+            options={[
+              { value: "month", label: c.month, icon: CalendarDays },
+              { value: "timeline", label: c.timeline, icon: Rows3 },
+            ]}
+          />
         </div>
 
         {view === "month" ? (
@@ -119,10 +115,10 @@ export function BookingCalendar({ bookings }: BookingCalendarProps) {
         )}
 
         {/* Legend */}
-        <div className="flex flex-wrap gap-3 pt-1 text-[11px] text-muted-foreground">
+        <div className="flex flex-wrap gap-4 pt-1 text-xs text-muted-foreground">
           {(["confirmed", "active", "returned", "draft"] as BookingStatus[]).map((s) => (
             <span key={s} className="flex items-center gap-1.5">
-              <span className={cn("h-2.5 w-2.5 rounded-sm border", statusBar[s])} /> <span>{t.status.booking[s]}</span>
+              <span aria-hidden className={cn("size-2 rounded-[2px]", statusSwatch[s])} /> <span>{t.status.booking[s]}</span>
             </span>
           ))}
         </div>
@@ -159,9 +155,9 @@ function MonthView({
 
   return (
     <div className="overflow-hidden rounded-lg border">
-      <div className="grid grid-cols-7 border-b bg-muted/40">
+      <div className="grid grid-cols-7 border-b bg-muted/50">
         {weekdayLabels.map((d, i) => (
-          <div key={i} className="px-2 py-1.5 text-center text-[11px] font-semibold text-muted-foreground">
+          <div key={i} className="px-2 py-2 text-center text-xs font-medium text-muted-foreground">
             {d}
           </div>
         ))}
@@ -232,11 +228,11 @@ function WeekRow({
         const inMonth = isSameMonth(day, cursor);
         const today = isSameDay(day, new Date());
         return (
-          <div key={di} className={cn("border-r last:border-r-0 p-1", !inMonth && "bg-muted/20")}>
+          <div key={di} className={cn("border-r last:border-r-0 p-1", !inMonth && "bg-muted/40")}>
             <div
               className={cn(
-                "flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-medium",
-                today ? "bg-primary text-primary-foreground" : inMonth ? "text-foreground" : "text-muted-foreground/50"
+                "flex h-5 min-w-5 items-center justify-center rounded-md px-1 text-xs font-medium tabular-nums",
+                today ? "bg-brand text-brand-foreground" : inMonth ? "text-foreground" : "text-muted-foreground/60"
               )}
             >
               {format(day, "d")}
@@ -260,10 +256,10 @@ function WeekRow({
                 marginTop: p.lane * 22,
               }}
               className={cn(
-                "pointer-events-auto mx-0.5 truncate rounded border px-1.5 py-0.5 text-left text-[11px] font-medium leading-tight hover:opacity-80",
+                "pointer-events-auto mx-0.5 truncate rounded-[4px] border-l-[3px] px-1.5 py-0.5 text-left text-[11px] font-medium leading-tight transition-[filter] hover:brightness-95 dark:hover:brightness-125 cursor-pointer",
                 statusBar[p.booking.status]
               )}
-              title={`${p.booking.assetName} — ${p.booking.customerName}`}
+              title={`${p.booking.assetName}, ${p.booking.customerName}`}
             >
               {p.booking.assetName}
             </button>
@@ -321,15 +317,15 @@ function TimelineView({
     <div className="overflow-x-auto rounded-lg border">
       <div className="min-w-[640px]">
         {/* Day header */}
-        <div className="flex border-b bg-muted/40">
-          <div className="w-36 flex-shrink-0 border-r px-2 py-1.5 text-[11px] font-semibold text-muted-foreground">{c.asset}</div>
+        <div className="flex border-b bg-muted/50">
+          <div className="w-40 flex-shrink-0 border-r px-3 py-2 text-xs font-medium text-muted-foreground">{c.asset}</div>
           <div className="flex flex-1">
             {days.map((d) => (
               <div
                 key={d.toISOString()}
                 className={cn(
                   "flex-1 py-1.5 text-center text-[10px] font-medium tabular-nums",
-                  isSameDay(d, new Date()) ? "bg-primary/10 text-primary font-bold" : "text-muted-foreground"
+                  isSameDay(d, new Date()) ? "bg-brand/15 font-semibold text-foreground" : "text-muted-foreground"
                 )}
               >
                 {format(d, "d")}
@@ -341,10 +337,10 @@ function TimelineView({
         {/* Asset rows */}
         {assets.map((asset) => (
           <div key={asset.id} className="flex border-b last:border-b-0">
-            <div className="w-36 flex-shrink-0 truncate border-r px-2 py-2 text-xs font-medium" title={asset.name}>
+            <div className="w-40 flex-shrink-0 truncate border-r px-3 py-2.5 text-[0.8125rem] font-medium" title={asset.name}>
               {asset.name}
             </div>
-            <div className="relative flex-1" style={{ minHeight: 36 }}>
+            <div className="relative flex-1" style={{ minHeight: 40 }}>
               {asset.bookings.map((b) => {
                 const s = parseDay(b.startDate);
                 const e = parseDay(b.endDate);
@@ -360,10 +356,10 @@ function TimelineView({
                     onClick={() => onSelect(b)}
                     style={{ left: `${left}%`, width: `${width}%`, top: 6 }}
                     className={cn(
-                      "absolute truncate rounded border px-1.5 py-0.5 text-left text-[11px] font-medium leading-tight hover:opacity-80",
+                      "absolute truncate rounded-[4px] border-l-[3px] px-1.5 py-1 text-left text-[11px] font-medium leading-tight transition-[filter] hover:brightness-95 dark:hover:brightness-125 cursor-pointer",
                       statusBar[b.status]
                     )}
-                    title={`${b.assetName} — ${b.customerName}`}
+                    title={`${b.assetName}, ${b.customerName}`}
                   >
                     {b.customerName}
                   </button>
@@ -380,6 +376,7 @@ function TimelineView({
 /* ------------------------------ Popover ------------------------------ */
 
 function BookingPopover({ booking, onClose, c }: { booking: Booking; onClose: () => void; c: CalStrings }) {
+  const { locale } = useLanguage();
   const { formatCurrency } = useCurrency();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -399,16 +396,16 @@ function BookingPopover({ booking, onClose, c }: { booking: Booking; onClose: ()
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4">
-      <div ref={ref} className="w-full max-w-xs rounded-xl border bg-popover p-4 text-popover-foreground shadow-lg ring-1 ring-foreground/10">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[oklch(0.18_0.01_262/0.4)] p-4 backdrop-blur-[2px]">
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={booking.assetName} className="w-full max-w-xs rounded-xl bg-popover p-5 text-popover-foreground shadow-[0_0_0_1px_color-mix(in_oklch,var(--foreground)_10%,transparent),var(--shadow-float-value)]">
         <div className="flex items-start justify-between gap-2">
           <h3 className="font-semibold leading-tight">{booking.assetName}</h3>
           <BookingStatusBadge status={booking.status} />
         </div>
         <dl className="mt-3 space-y-1.5 text-sm">
           <Row label={c.customer} value={booking.customerName} />
-          <Row label={c.from} value={formatDate(booking.startDate)} />
-          <Row label={c.to} value={formatDate(booking.endDate)} />
+          <Row label={c.from} value={formatDate(booking.startDate, locale)} />
+          <Row label={c.to} value={formatDate(booking.endDate, locale)} />
           <Row label={c.total} value={formatCurrency(booking.totalAmount)} />
           <Row label={c.deposit} value={formatCurrency(booking.depositAmount)} />
           {booking.notes && <Row label={c.notes} value={booking.notes} />}
@@ -425,7 +422,7 @@ function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-3">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-medium">{value}</dd>
+      <dd className="text-right font-medium tabular-nums">{value}</dd>
     </div>
   );
 }

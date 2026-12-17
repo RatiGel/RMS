@@ -119,7 +119,7 @@ export function UpgradeDialog({ open, onOpenChange, currentPlan }: UpgradeDialog
                     return (
                       <li key={feat} className={`flex items-center gap-2 text-sm ${isLocked ? "opacity-50" : ""}`}>
                         {isLocked
-                          ? <X className="h-4 w-4 shrink-0 text-red-400" />
+                          ? <X className="h-4 w-4 shrink-0 text-destructive" />
                           : <Check className={`h-4 w-4 shrink-0 ${isProCard ? "text-primary-foreground" : "text-primary"}`} />
                         }
                         <span>{feat}</span>

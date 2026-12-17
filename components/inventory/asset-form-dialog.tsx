@@ -104,7 +104,10 @@ export function AssetFormDialog({ open, onOpenChange, asset, categories, onSave 
             </div>
             <div className="space-y-1.5">
               <Label>{t.inventory.category} *</Label>
-              <Select value={form.categoryId || null} onValueChange={(v) => setForm((p) => ({ ...p, categoryId: v ?? "" }))} required>
+              <Select
+                items={categories.map((c) => ({ value: c.id, label: c.name }))}
+                value={form.categoryId || null}
+                onValueChange={(v) => setForm((p) => ({ ...p, categoryId: v ?? "" }))} required>
                 <SelectTrigger><SelectValue placeholder={t.inventory.selectCategory} /></SelectTrigger>
                 <SelectContent alignItemWithTrigger={false}>
                   {categories.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
@@ -113,7 +116,7 @@ export function AssetFormDialog({ open, onOpenChange, asset, categories, onSave 
             </div>
             <div className="space-y-1.5">
               <Label>{t.common.status}</Label>
-              <Select value={form.status} onValueChange={(v) => setForm((p) => ({ ...p, status: v as AssetStatus }))}>
+              <Select items={{ available: t.status.asset.available, rented: t.status.asset.rented, maintenance: t.status.asset.maintenance, retired: t.status.asset.retired }} value={form.status} onValueChange={(v) => setForm((p) => ({ ...p, status: v as AssetStatus }))}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent alignItemWithTrigger={false}>
                   <SelectItem value="available">{t.status.asset.available}</SelectItem>

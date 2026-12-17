@@ -12,10 +12,10 @@ import { toast } from "sonner";
 import { Bot, Brain, TrendingUp, Camera, Globe, Trash2, ChevronDown, ChevronUp } from "lucide-react";
 
 const FEATURE_META: Record<string, { label: string; description: string; icon: React.ElementType; color: string }> = {
-  telegram_bot: { label: "Telegram Bot", description: "Send booking notifications and updates via Telegram messenger", icon: Bot, color: "bg-blue-500" },
-  ai_assistant: { label: "AI Assistant", description: "Smart suggestions, anomaly detection, and automated business insights", icon: Brain, color: "bg-purple-500" },
-  dynamic_pricing: { label: "Dynamic Pricing", description: "AI-driven pricing adjustments based on demand and seasonality", icon: TrendingUp, color: "bg-emerald-500" },
-  damage_detection: { label: "Damage Detection", description: "AI-powered asset damage detection from uploaded photos", icon: Camera, color: "bg-amber-500" },
+  telegram_bot: { label: "Telegram Bot", description: "Send booking notifications and updates via Telegram messenger", icon: Bot, color: "" },
+  ai_assistant: { label: "AI Assistant", description: "Smart suggestions, anomaly detection, and automated business insights", icon: Brain, color: "" },
+  dynamic_pricing: { label: "Dynamic Pricing", description: "AI-driven pricing adjustments based on demand and seasonality", icon: TrendingUp, color: "" },
+  damage_detection: { label: "Damage Detection", description: "AI-powered asset damage detection from uploaded photos", icon: Camera, color: "" },
 };
 
 type Flag = { featureName: string; enabledGlobally: boolean; tenantOverrides: Record<string, boolean> };
@@ -23,8 +23,8 @@ type Flag = { featureName: string; enabledGlobally: boolean; tenantOverrides: Re
 function Toggle({ enabled, onChange }: { enabled: boolean; onChange: (v: boolean) => void }) {
   return (
     <button onClick={() => onChange(!enabled)}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${enabled ? "bg-primary" : "bg-muted-foreground/30"}`}>
-      <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform duration-200 ${enabled ? "translate-x-6" : "translate-x-1"}`} />
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-all duration-200 focus:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 cursor-pointer ${enabled ? "bg-primary" : "bg-muted-foreground/30"}`}>
+      <span className={`inline-block h-4 w-4 transform rounded-full bg-background shadow-sm transition-transform duration-200 ${enabled ? "translate-x-6" : "translate-x-1"}`} />
     </button>
   );
 }
@@ -60,20 +60,20 @@ export default function FeaturesPage() {
   if (isLoading) return (
     <div className="space-y-4">
       <Skeleton className="h-8 w-48" />
-      <div className="grid grid-cols-2 gap-4">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-52" />)}</div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-52" />)}</div>
     </div>
   );
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Feature Flags</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Control platform feature availability globally and per tenant</p>
+        <h1 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">Feature Flags</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Control platform feature availability globally and per tenant</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {flags?.map((flag) => {
-          const meta = FEATURE_META[flag.featureName] ?? { label: flag.featureName, description: "", icon: Globe, color: "bg-primary" };
+          const meta = FEATURE_META[flag.featureName] ?? { label: flag.featureName, description: "", icon: Globe, color: "" };
           const Icon = meta.icon;
           const overrideEntries = Object.entries(flag.tenantOverrides ?? {});
           const showOverrides = expandedOverrides[flag.featureName];
@@ -83,7 +83,7 @@ export default function FeaturesPage() {
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${meta.color} text-white flex-shrink-0`}>
+                    <div className="flex size-10 flex-shrink-0 items-center justify-center rounded-lg border bg-muted text-foreground">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div>
@@ -110,7 +110,7 @@ export default function FeaturesPage() {
                     <Input className="h-8 text-xs font-mono flex-1" placeholder="Tenant ObjectId"
                       value={overrideInputs[flag.featureName] ?? ""}
                       onChange={(e) => setOverrideInputs((s) => ({ ...s, [flag.featureName]: e.target.value }))} />
-                    <Button size="sm" className="h-8 px-3 text-xs bg-emerald-600 hover:bg-emerald-700" onClick={() => setOverride(flag.featureName, overrideInputs[flag.featureName] ?? "", true)}>On</Button>
+                    <Button size="sm" className="h-8 px-3 text-xs" onClick={() => setOverride(flag.featureName, overrideInputs[flag.featureName] ?? "", true)}>On</Button>
                     <Button size="sm" variant="outline" className="h-8 px-3 text-xs" onClick={() => setOverride(flag.featureName, overrideInputs[flag.featureName] ?? "", false)}>Off</Button>
                   </div>
                 </div>

@@ -1,11 +1,9 @@
 "use client";
 
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Pencil, Package } from "lucide-react";
 import { Asset } from "@/types";
 import { AssetStatusBadge } from "@/components/shared/status-badge";
 import { useCurrency } from "@/contexts/currency-context";
-import { Edit, Package } from "lucide-react";
 import { useLanguage } from "@/contexts/language-context";
 
 interface AssetCardProps {
@@ -16,39 +14,54 @@ interface AssetCardProps {
 export function AssetCard({ asset, onEdit }: AssetCardProps) {
   const { t } = useLanguage();
   const { formatCurrency } = useCurrency();
+
   return (
-    <Card className="flex flex-col">
-      <CardContent className="p-5 flex-1">
-        <div className="flex items-start justify-between gap-2 mb-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 flex-shrink-0">
-            <Package className="h-5 w-5 text-primary" />
+    <article className="group flex flex-col overflow-hidden rounded-xl border bg-card transition-colors duration-150 hover:border-foreground/20">
+      <div className="relative aspect-[16/10] overflow-hidden border-b bg-muted">
+        {asset.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={asset.imageUrl} alt={asset.name} loading="lazy" className="size-full object-cover" />
+        ) : (
+          <div className="flex size-full items-center justify-center text-muted-foreground/50">
+            <Package aria-hidden className="size-7" />
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate text-sm font-semibold">{asset.name}</h3>
+            <p className="mt-0.5 truncate text-[0.8125rem] text-muted-foreground">{asset.categoryName || " "}</p>
           </div>
           <AssetStatusBadge status={asset.status} />
         </div>
-        <h3 className="font-semibold text-sm leading-tight mb-1">{asset.name}</h3>
-        <p className="text-xs text-muted-foreground mb-3">{asset.categoryName}</p>
+
         {asset.description && (
-          <p className="text-xs text-muted-foreground line-clamp-2 mb-3">{asset.description}</p>
+          <p className="mt-2.5 line-clamp-2 text-[0.8125rem] text-muted-foreground">{asset.description}</p>
         )}
-        <div className="grid grid-cols-2 gap-3 text-xs">
+
+        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
           <div>
-            <p className="text-muted-foreground">{t.inventory.dailyRate}</p>
-            <p className="font-semibold text-sm">{formatCurrency(asset.dailyRate)}</p>
+            <p className="text-base leading-none font-semibold tabular-nums">
+              {formatCurrency(asset.dailyRate)}
+              <span className="ml-1 text-xs font-normal text-muted-foreground">/ {t.inventory.perDay}</span>
+            </p>
+            <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+              {t.inventory.deposit} {formatCurrency(asset.depositAmount)}
+              {asset.serialNumber && <span className="ml-2 font-mono">{asset.serialNumber}</span>}
+            </p>
           </div>
-          <div>
-            <p className="text-muted-foreground">{t.inventory.deposit}</p>
-            <p className="font-semibold text-sm">{formatCurrency(asset.depositAmount)}</p>
-          </div>
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={`${t.inventory.edit} ${asset.name}`}
+            className="inline-flex size-8 flex-shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 outline-none cursor-pointer"
+          >
+            <Pencil className="size-4" />
+          </button>
         </div>
-        {asset.serialNumber && (
-          <p className="text-xs text-muted-foreground mt-3">{t.inventory.serialNo} {asset.serialNumber}</p>
-        )}
-      </CardContent>
-      <CardFooter className="p-4 pt-0">
-        <Button variant="outline" size="sm" className="w-full" onClick={onEdit}>
-          <Edit className="h-3 w-3 mr-2" /> {t.inventory.edit}
-        </Button>
-      </CardFooter>
-    </Card>
+      </div>
+    </article>
   );
 }

@@ -26,12 +26,12 @@ export default async function SuperAdminLayout({ children }: { children: React.R
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex h-dvh overflow-hidden bg-background">
       <SuperAdminSidebar />
       <div className="flex flex-1 flex-col overflow-hidden min-w-0">
         <SuperAdminHeader adminName={session?.name ?? "Admin"} adminRole={superAdminRole} />
-        <main className="flex-1 overflow-y-auto p-6">
-          {children}
+        <main className="flex-1 overflow-y-auto">
+          <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</div>
         </main>
       </div>
     </div>

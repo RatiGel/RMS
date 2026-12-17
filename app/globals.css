@@ -2,14 +2,19 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/*
+ * Qiravo design system: "Ink & Signal".
+ * Spec: design-system/MASTER.md. Components consume semantic tokens only.
+ */
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
+  --font-sans: var(--font-onest), var(--font-georgian), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-onest), var(--font-georgian), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,158 +44,237 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+
+  /* Signal accent + semantic status */
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-warning-ink: var(--warning-ink);
+  --color-brand-ink: var(--brand-ink);
+
+  /* Radius rule: controls 8px (lg), containers 12px (xl), pills 6px (md) */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 1.5);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 2.5);
+
+  --shadow-float: var(--shadow-float-value);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 :root {
-  --background: oklch(0.99 0.004 250);
-  --foreground: oklch(0.16 0.03 256);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.16 0.03 256);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.16 0.03 256);
-  --primary: oklch(0.55 0.205 256);
-  --primary-foreground: oklch(0.99 0 0);
-  /* Brand gradient stops + glow — used across landing + dashboard */
-  --brand-from: oklch(0.48 0.19 262);
-  --brand-to: oklch(0.56 0.16 238);
-  --brand-glow: oklch(0.55 0.2 256 / 0.35);
-  --secondary: oklch(0.95 0.012 250);
-  --secondary-foreground: oklch(0.25 0.04 256);
-  --muted: oklch(0.95 0.012 250);
-  --muted-foreground: oklch(0.48 0.025 256);
-  --accent: oklch(0.93 0.03 245);
-  --accent-foreground: oklch(0.32 0.1 245);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.89 0.012 250);
-  --input: oklch(0.89 0.012 250);
-  --ring: oklch(0.55 0.205 256);
-  --chart-1: oklch(0.55 0.205 256);
-  --chart-2: oklch(0.548 0.174 151);
-  --chart-3: oklch(0.703 0.191 64);
-  --chart-4: oklch(0.577 0.245 27.325);
-  --chart-5: oklch(0.558 0.195 231);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.98 0.008 250);
-  --sidebar-foreground: oklch(0.16 0.03 256);
-  --sidebar-primary: oklch(0.51 0.13 245);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.93 0.03 245);
-  --sidebar-accent-foreground: oklch(0.32 0.1 245);
-  --sidebar-border: oklch(0.89 0.012 250);
-  --sidebar-ring: oklch(0.51 0.13 245);
+  --radius: 0.5rem;
+
+  --background: oklch(0.984 0.0015 260);
+  --foreground: oklch(0.205 0.012 262);
+  --card: oklch(0.998 0.0005 260);
+  --card-foreground: oklch(0.205 0.012 262);
+  --popover: oklch(0.998 0.0005 260);
+  --popover-foreground: oklch(0.205 0.012 262);
+
+  --primary: oklch(0.225 0.013 262);
+  --primary-foreground: oklch(0.985 0.002 260);
+  --secondary: oklch(0.955 0.003 260);
+  --secondary-foreground: oklch(0.25 0.012 262);
+  --muted: oklch(0.955 0.003 260);
+  --muted-foreground: oklch(0.49 0.012 262);
+  --accent: oklch(0.948 0.004 260);
+  --accent-foreground: oklch(0.205 0.012 262);
+  --border: oklch(0.912 0.004 260);
+  --input: oklch(0.885 0.005 260);
+  --ring: oklch(0.56 0.012 262);
+
+  --brand: oklch(0.68 0.185 45);
+  --brand-foreground: oklch(0.2 0.03 45);
+  --success: oklch(0.56 0.13 152);
+  --warning: oklch(0.68 0.15 75);
+  --warning-ink: oklch(0.5 0.12 68);
+  --brand-ink: oklch(0.53 0.17 42);
+  --info: oklch(0.55 0.13 250);
+  --destructive: oklch(0.56 0.2 27);
+
+  --chart-1: oklch(0.68 0.185 45);
+  --chart-2: oklch(0.32 0.012 262);
+  --chart-3: oklch(0.6 0.12 250);
+  --chart-4: oklch(0.62 0.12 152);
+  --chart-5: oklch(0.75 0.13 80);
+
+  --sidebar: oklch(0.984 0.0015 260);
+  --sidebar-foreground: oklch(0.205 0.012 262);
+  --sidebar-primary: oklch(0.225 0.013 262);
+  --sidebar-primary-foreground: oklch(0.985 0.002 260);
+  --sidebar-accent: oklch(0.94 0.004 260);
+  --sidebar-accent-foreground: oklch(0.205 0.012 262);
+  --sidebar-border: oklch(0.912 0.004 260);
+  --sidebar-ring: oklch(0.56 0.012 262);
+
+  --shadow-float-value:
+    0 1px 2px oklch(0.2 0.012 262 / 0.05),
+    0 12px 32px -8px oklch(0.2 0.012 262 / 0.14);
 }
 
 .dark {
-  --background: oklch(0.16 0.028 256);
-  --foreground: oklch(0.97 0.006 250);
-  --card: oklch(0.21 0.03 256);
-  --card-foreground: oklch(0.97 0.006 250);
-  --popover: oklch(0.21 0.03 256);
-  --popover-foreground: oklch(0.97 0.006 250);
-  --primary: oklch(0.66 0.18 256);
-  --primary-foreground: oklch(0.16 0.028 256);
-  --brand-from: oklch(0.58 0.19 262);
-  --brand-to: oklch(0.66 0.15 238);
-  --brand-glow: oklch(0.6 0.2 256 / 0.4);
-  --secondary: oklch(0.26 0.03 256);
-  --secondary-foreground: oklch(0.97 0.006 250);
-  --muted: oklch(0.26 0.03 256);
-  --muted-foreground: oklch(0.66 0.02 250);
-  --accent: oklch(0.28 0.06 240);
-  --accent-foreground: oklch(0.82 0.1 240);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 13%);
-  --ring: oklch(0.66 0.18 256);
-  --chart-1: oklch(0.66 0.18 256);
-  --chart-2: oklch(0.65 0.155 151);
-  --chart-3: oklch(0.78 0.168 64);
-  --chart-4: oklch(0.704 0.191 22.216);
-  --chart-5: oklch(0.65 0.168 231);
-  --sidebar: oklch(0.14 0.026 256);
-  --sidebar-foreground: oklch(0.97 0.006 250);
-  --sidebar-primary: oklch(0.62 0.15 240);
-  --sidebar-primary-foreground: oklch(0.16 0.028 256);
-  --sidebar-accent: oklch(0.28 0.06 240);
-  --sidebar-accent-foreground: oklch(0.82 0.1 240);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.62 0.15 240);
+  --background: oklch(0.168 0.006 262);
+  --foreground: oklch(0.955 0.003 260);
+  --card: oklch(0.198 0.007 262);
+  --card-foreground: oklch(0.955 0.003 260);
+  --popover: oklch(0.215 0.008 262);
+  --popover-foreground: oklch(0.955 0.003 260);
+
+  --primary: oklch(0.955 0.003 260);
+  --primary-foreground: oklch(0.2 0.01 262);
+  --secondary: oklch(0.245 0.008 262);
+  --secondary-foreground: oklch(0.955 0.003 260);
+  --muted: oklch(0.235 0.008 262);
+  --muted-foreground: oklch(0.7 0.01 262);
+  --accent: oklch(0.255 0.008 262);
+  --accent-foreground: oklch(0.955 0.003 260);
+  --border: oklch(1 0 0 / 0.085);
+  --input: oklch(1 0 0 / 0.13);
+  --ring: oklch(0.7 0.01 262);
+
+  --brand: oklch(0.74 0.17 50);
+  --brand-foreground: oklch(0.2 0.03 45);
+  --success: oklch(0.72 0.14 152);
+  --warning: oklch(0.8 0.14 80);
+  --warning-ink: oklch(0.83 0.13 82);
+  --brand-ink: oklch(0.79 0.15 52);
+  --info: oklch(0.72 0.12 250);
+  --destructive: oklch(0.68 0.19 25);
+
+  --chart-1: oklch(0.74 0.17 50);
+  --chart-2: oklch(0.85 0.005 260);
+  --chart-3: oklch(0.7 0.11 250);
+  --chart-4: oklch(0.7 0.12 152);
+  --chart-5: oklch(0.8 0.12 85);
+
+  --sidebar: oklch(0.168 0.006 262);
+  --sidebar-foreground: oklch(0.955 0.003 260);
+  --sidebar-primary: oklch(0.955 0.003 260);
+  --sidebar-primary-foreground: oklch(0.2 0.01 262);
+  --sidebar-accent: oklch(0.235 0.008 262);
+  --sidebar-accent-foreground: oklch(0.955 0.003 260);
+  --sidebar-border: oklch(1 0 0 / 0.085);
+  --sidebar-ring: oklch(0.7 0.01 262);
+
+  --shadow-float-value:
+    0 1px 2px oklch(0 0 0 / 0.3),
+    0 16px 40px -8px oklch(0 0 0 / 0.55);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    @apply font-sans;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
   body {
     @apply bg-background text-foreground;
   }
-  html {
-    @apply font-sans;
+  h1, h2, h3, h4 {
+    letter-spacing: -0.015em;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--brand) 35%, transparent);
+  }
+  /* One stroke weight for every lucide icon in the product */
+  svg.lucide {
+    stroke-width: 1.75;
   }
 }
 
-/* ---- Landing entrance motion ---- */
-@keyframes rms-rise {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
+/* Floating layers (popover, dropdown, select, dialog) get the one shadow we use */
+[data-slot="dropdown-menu-content"],
+[data-slot="select-content"],
+[data-slot="popover-content"],
+[data-slot="dialog-content"],
+[data-slot="sheet-content"] {
+  /* Tailwind ring-1 also lives in box-shadow, so the hairline is folded in here */
+  box-shadow:
+    0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent),
+    var(--shadow-float-value);
 }
 
-.rms-rise {
-  animation: rms-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* ---------- Motion ---------- */
+
+@keyframes q-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes q-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
 }
 
-/* ---- Dashboard staggered entrance ---- */
-@keyframes rms-fade-up {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.rms-stagger > * {
-  animation: rms-fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.rms-stagger > *:nth-child(1) { animation-delay: 0.02s; }
-.rms-stagger > *:nth-child(2) { animation-delay: 0.07s; }
-.rms-stagger > *:nth-child(3) { animation-delay: 0.12s; }
-.rms-stagger > *:nth-child(4) { animation-delay: 0.17s; }
-.rms-stagger > *:nth-child(5) { animation-delay: 0.22s; }
-.rms-stagger > *:nth-child(6) { animation-delay: 0.27s; }
-
-/* ---- Brand gradient helpers ---- */
-.brand-gradient {
-  background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
-}
-.brand-text {
-  background-image: linear-gradient(135deg, var(--brand-from), var(--brand-to));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Route content enter (app/dashboard/template.tsx, app/super-admin/(panel)/template.tsx) */
+.q-page {
+  animation: q-enter 320ms var(--ease-out) both;
 }
 
-/* ---- Slow ambient drift for hero mesh ---- */
-@keyframes rms-drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50%      { transform: translate(2%, -3%) scale(1.06); }
+/* Landing hero enter, staggered with --d */
+.q-rise {
+  animation: q-rise 600ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
 }
-.rms-drift { animation: rms-drift 14s ease-in-out infinite; }
 
-/* ---- Subtle dotted grid backdrop ---- */
-.rms-grid {
-  background-image: radial-gradient(currentColor 1px, transparent 1px);
-  background-size: 22px 22px;
+/* Hero availability board: bookings fill in left to right */
+@keyframes q-grow {
+  from { transform: scaleX(0); opacity: 0; }
+  to   { transform: scaleX(1); opacity: 1; }
+}
+.q-grow {
+  transform-origin: left center;
+  animation: q-grow 700ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Landing sections reveal on scroll where scroll-driven animation exists */
+@supports (animation-timeline: view()) {
+  .q-reveal {
+    animation: q-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rms-rise,
-  .rms-stagger > *,
-  .rms-drift {
+  .q-page,
+  .q-rise,
+  .q-grow,
+  .q-reveal {
     animation: none !important;
-    opacity: 1;
-    transform: none;
   }
+}
+
+/* Tag-shaped brand mark: a rental tag with a punched hole */
+.q-mark {
+  position: relative;
+  display: inline-block;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 0.3rem;
+  background: var(--brand);
+  flex-shrink: 0;
+}
+.q-mark::after {
+  content: "";
+  position: absolute;
+  top: 0.25rem;
+  left: 0.25rem;
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 999px;
+  background: var(--background);
+}
+.q-mark-inverse::after {
+  background: var(--q-mark-hole, oklch(0.205 0.012 262));
 }

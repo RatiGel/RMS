@@ -94,7 +94,7 @@ export default function TeamPage() {
   }
 
   return (
-    <div className="space-y-6 rms-stagger">
+    <div className="space-y-6">
       <PageHeader
         icon={UsersRound}
         title="Team"
@@ -170,7 +170,7 @@ export default function TeamPage() {
                       <p className="text-xs text-muted-foreground truncate">{member.email}</p>
                     </div>
                     {canManageThis ? (
-                      <Select
+                      <Select items={{ admin: "Admin", staff: "Staff" }}
                         value={member.role}
                         onValueChange={(v) => {
                           if (v) updateRoleMutation.mutate({ id: member.id, role: v });

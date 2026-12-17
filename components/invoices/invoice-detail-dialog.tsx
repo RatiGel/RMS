@@ -19,13 +19,13 @@ interface InvoiceDetailDialogProps {
 }
 
 export function InvoiceDetailDialog({ invoice, onClose }: InvoiceDetailDialogProps) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { formatCurrency } = useCurrency();
   const session = useSession();
   if (!invoice) return null;
 
   const handleDownloadPDF = () => {
-    printInvoice(invoice, session?.orgName ?? "—", formatCurrency, formatDate);
+    printInvoice(invoice, session?.orgName ?? "", formatCurrency, formatDate);
   };
 
   return (
@@ -37,7 +37,7 @@ export function InvoiceDetailDialog({ invoice, onClose }: InvoiceDetailDialogPro
             <div className="flex items-center gap-2">
               <InvoiceStatusBadge status={invoice.status} />
               <Button variant="outline" size="sm" onClick={handleDownloadPDF}>
-                <Download className="h-3.5 w-3.5 mr-1.5" />
+                <Download className="size-3.5" />
                 PDF
               </Button>
             </div>
@@ -54,8 +54,8 @@ export function InvoiceDetailDialog({ invoice, onClose }: InvoiceDetailDialogPro
             </div>
             <div className="text-right space-y-1">
               <p className="font-semibold">{invoice.customerName}</p>
-              <p className="text-muted-foreground">{t.invoices.issued} {formatDate(invoice.createdAt)}</p>
-              <p className="text-muted-foreground">{t.invoices.due} {formatDate(invoice.dueDate)}</p>
+              <p className="text-muted-foreground">{t.invoices.issued} {formatDate(invoice.createdAt, locale)}</p>
+              <p className="text-muted-foreground">{t.invoices.due} {formatDate(invoice.dueDate, locale)}</p>
             </div>
           </div>
 
@@ -75,8 +75,8 @@ export function InvoiceDetailDialog({ invoice, onClose }: InvoiceDetailDialogPro
                 <TableRow key={i}>
                   <TableCell>{item.description}</TableCell>
                   <TableCell className="text-right">{item.quantity}</TableCell>
-                  <TableCell className="text-right">{formatCurrency(item.unitPrice)}</TableCell>
-                  <TableCell className="text-right font-medium">{formatCurrency(item.total)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatCurrency(item.unitPrice)}</TableCell>
+                  <TableCell className="text-right font-medium tabular-nums">{formatCurrency(item.total)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -91,7 +91,7 @@ export function InvoiceDetailDialog({ invoice, onClose }: InvoiceDetailDialogPro
                 <span>{formatCurrency(invoice.subtotal)}</span>
               </div>
               {invoice.discount > 0 && (
-                <div className="flex justify-between text-green-600">
+                <div className="flex justify-between text-success">
                   <span>{t.invoices.discount}</span>
                   <span>− {formatCurrency(invoice.discount)}</span>
                 </div>
@@ -107,13 +107,13 @@ export function InvoiceDetailDialog({ invoice, onClose }: InvoiceDetailDialogPro
                 <span>{t.invoices.total}</span>
                 <span>{formatCurrency(invoice.total)}</span>
               </div>
-              <div className="flex justify-between text-green-600">
+              <div className="flex justify-between text-success">
                 <span>{t.invoices.paidAmount}</span>
                 <span>{formatCurrency(invoice.paidAmount)}</span>
               </div>
               <div className="flex justify-between font-semibold">
                 <span>{t.invoices.balanceDue}</span>
-                <span className={invoice.total - invoice.paidAmount > 0 ? "text-red-600" : "text-green-600"}>
+                <span className={invoice.total - invoice.paidAmount > 0 ? "text-destructive" : "text-success tabular-nums"}>
                   {formatCurrency(invoice.total - invoice.paidAmount)}
                 </span>
               </div>

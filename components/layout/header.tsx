@@ -1,8 +1,20 @@
 "use client";
 
-import { Search, UserCircle, Settings, UsersRound, Sun, Moon, Lock, ShieldCheck } from "lucide-react";
+import {
+  Search,
+  UserCircle,
+  Settings,
+  UsersRound,
+  Lock,
+  ShieldCheck,
+  Menu,
+  LogOut,
+  SlidersHorizontal,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useState } from "react";
+import { useTheme } from "next-themes";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -11,31 +23,26 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useLanguage } from "@/contexts/language-context";
 import { NotificationBell } from "@/components/layout/notification-bell";
 import { useCurrency, Currency } from "@/contexts/currency-context";
 import { Locale } from "@/lib/i18n/translations";
 import { logout } from "@/app/actions/auth";
-import { useTheme } from "next-themes";
 import { useSubscription } from "@/contexts/subscription-context";
 import { useSession } from "@/contexts/session-context";
 import { UpgradeDialog } from "@/components/subscription/upgrade-dialog";
-import { useState } from "react";
+import { SidebarNav, PlanBlock, Wordmark } from "@/components/layout/sidebar";
 
-const localeLabels: Record<Locale, string> = {
-  en: "EN",
-  ka: "ქარ",
-  ru: "РУ",
-};
-
-const currencyLabels: Record<Currency, string> = {
-  USD: "$",
-  GEL: "₾",
-};
+const localeLabels: Record<Locale, string> = { en: "English", ka: "ქართული", ru: "Русский" };
+const localeShort: Record<Locale, string> = { en: "EN", ka: "KA", ru: "RU" };
+const currencyLabels: Record<Currency, string> = { USD: "USD $", GEL: "GEL ₾" };
+const currencySymbol: Record<Currency, string> = { USD: "$", GEL: "₾" };
 
 interface HeaderProps {
   userName?: string;
@@ -47,120 +54,151 @@ function initials(name: string) {
   return name.split(" ").map((w) => w[0]).join("").toUpperCase().slice(0, 2);
 }
 
+const iconButton =
+  "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-2.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 cursor-pointer";
+
 export function Header({ userName = "User", orgName = "My Organization", avatarUrl }: HeaderProps) {
   const { t, locale, setLocale } = useLanguage();
   const { currency, setCurrency } = useCurrency();
-  const { setTheme, resolvedTheme } = useTheme();
+  const { setTheme, theme } = useTheme();
   const { plan, canAccessTeam } = useSubscription();
   const session = useSession();
   const router = useRouter();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <header className="flex h-16 items-center gap-3 border-b border-border bg-card/70 backdrop-blur-xl px-4 sm:px-6">
+    <header className="flex h-14 flex-shrink-0 items-center gap-2 border-b bg-background px-4 sm:px-6">
+      {/* Mobile navigation drawer */}
+      <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+        <SheetTrigger className={`${iconButton} -ml-1.5 md:hidden`} aria-label="Open navigation">
+          <Menu className="size-5" />
+        </SheetTrigger>
+        <SheetContent side="left" className="w-72 gap-0 bg-sidebar p-0">
+          <SheetTitle className="flex h-14 items-center px-5">
+            <Wordmark />
+          </SheetTitle>
+          <div className="flex-1 overflow-y-auto px-3 pt-3">
+            <SidebarNav
+              onNavigate={() => setDrawerOpen(false)}
+              onLockedClick={() => {
+                setDrawerOpen(false);
+                setUpgradeOpen(true);
+              }}
+            />
+          </div>
+          <div className="p-3">
+            <PlanBlock onUpgrade={() => { setDrawerOpen(false); setUpgradeOpen(true); }} />
+          </div>
+        </SheetContent>
+      </Sheet>
+      <Link href="/dashboard" className="rounded-md md:hidden" aria-label="Qiravo">
+        <Wordmark />
+      </Link>
+
       {/* Search */}
-      <div className="flex-1 max-w-sm">
-        <div className="relative group">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-primary" />
+      <div className="hidden max-w-sm flex-1 sm:block">
+        <label className="relative block">
+          <span className="sr-only">{t.header.searchPlaceholder}</span>
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder={t.header.searchPlaceholder}
-            className="pl-9 h-9 text-sm bg-muted/50 border-transparent rounded-xl focus-visible:bg-background focus-visible:border-border transition-colors"
+            className="h-9 border-transparent bg-muted pl-9 focus-visible:border-input focus-visible:bg-card"
           />
-        </div>
+        </label>
       </div>
 
-      <div className="flex items-center gap-1.5 ml-auto">
-        {/* Currency switcher */}
-        <div className="flex items-center rounded-lg border border-border overflow-hidden text-xs font-semibold">
-          {(Object.keys(currencyLabels) as Currency[]).map((c) => (
-            <button
-              key={c}
-              onClick={() => setCurrency(c)}
-              className={`px-2.5 py-1 transition-colors cursor-pointer ${
-                currency === c
-                  ? "bg-primary text-primary-foreground"
-                  : "hover:bg-accent text-muted-foreground"
-              }`}
-            >
-              {currencyLabels[c]}
-            </button>
-          ))}
-        </div>
-
-        {/* Language switcher */}
-        <div className="flex items-center rounded-lg border border-border overflow-hidden text-xs font-semibold">
-          {(Object.keys(localeLabels) as Locale[]).map((loc) => (
-            <button
-              key={loc}
-              onClick={() => setLocale(loc)}
-              className={`px-2.5 py-1 transition-colors cursor-pointer ${
-                locale === loc
-                  ? "bg-primary text-primary-foreground"
-                  : "hover:bg-accent text-muted-foreground"
-              }`}
-            >
-              {localeLabels[loc]}
-            </button>
-          ))}
-        </div>
-
-        {/* Theme toggle */}
-        <button
-          onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-          className="flex items-center justify-center rounded-lg border border-border p-2 hover:bg-accent transition-colors cursor-pointer"
-          aria-label="Toggle theme"
-        >
-          <Sun className="h-4 w-4 hidden dark:block" />
-          <Moon className="h-4 w-4 dark:hidden" />
-        </button>
-
-        <NotificationBell />
-
+      <div className="ml-auto flex items-center gap-1">
         {session?.role === "super_admin" && (
-          <Link
-            href="/super-admin"
-            className="flex items-center justify-center rounded-lg border border-border p-1.5 text-primary hover:bg-primary/10 transition-colors"
-            title="Super Admin Panel"
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
+          <Link href="/super-admin" className={iconButton} title="Super admin" aria-label="Super admin">
+            <ShieldCheck className="size-[18px]" />
           </Link>
         )}
 
+        <NotificationBell />
+
+        {/* Preferences: language, currency, theme */}
+        <DropdownMenu>
+          <DropdownMenuTrigger className={iconButton} aria-label={t.nav.settings}>
+            <SlidersHorizontal className="size-4" />
+            <span className="hidden font-mono text-xs sm:inline">
+              {localeShort[locale]} {currencySymbol[currency]}
+            </span>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-52">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="text-xs text-muted-foreground">{t.settings.language}</DropdownMenuLabel>
+              <DropdownMenuRadioGroup value={locale} onValueChange={(v) => setLocale(v as Locale)}>
+                {(Object.keys(localeLabels) as Locale[]).map((loc) => (
+                  <DropdownMenuRadioItem key={loc} value={loc}>
+                    {localeLabels[loc]}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="text-xs text-muted-foreground">{t.settings.currency}</DropdownMenuLabel>
+              <DropdownMenuRadioGroup value={currency} onValueChange={(v) => setCurrency(v as Currency)}>
+                {(Object.keys(currencyLabels) as Currency[]).map((c) => (
+                  <DropdownMenuRadioItem key={c} value={c}>
+                    {currencyLabels[c]}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="text-xs text-muted-foreground">{t.settings.appearance}</DropdownMenuLabel>
+              <DropdownMenuRadioGroup value={theme ?? "system"} onValueChange={(v) => setTheme(String(v))}>
+                <DropdownMenuRadioItem value="light">{t.settings.light}</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="dark">{t.settings.dark}</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
         {/* User menu */}
         <DropdownMenu>
-          <DropdownMenuTrigger className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-accent transition-colors outline-none ml-1 cursor-pointer">
-            <Avatar className="h-7 w-7 ring-2 ring-primary/20">
+          <DropdownMenuTrigger className="ml-1 flex items-center gap-2.5 rounded-lg py-1 pr-2 pl-1 outline-none transition-colors hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 cursor-pointer">
+            <Avatar className="size-7">
               <AvatarImage src={avatarUrl} alt={userName} />
-              <AvatarFallback className="text-[10px] brand-gradient text-white font-bold">
+              <AvatarFallback className="bg-foreground text-[0.6875rem] font-semibold text-background">
                 {initials(userName)}
               </AvatarFallback>
             </Avatar>
-            <span className="text-left hidden sm:flex sm:flex-col">
-              <span className="text-xs font-semibold leading-none">{userName}</span>
-              <span className="text-[10px] text-muted-foreground mt-0.5 leading-none truncate max-w-[100px]">{orgName}</span>
+            <span className="hidden text-left lg:flex lg:flex-col">
+              <span className="text-[0.8125rem] leading-none font-medium">{userName}</span>
+              <span className="mt-1 max-w-[140px] truncate text-xs leading-none text-muted-foreground">{orgName}</span>
             </span>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
+          <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuGroup>
-              <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground">{t.header.myAccount}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="flex flex-col gap-0.5">
+                <span className="text-sm font-medium text-foreground">{userName}</span>
+                <span className="truncate text-xs font-normal text-muted-foreground">{orgName}</span>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
               <DropdownMenuItem onClick={() => router.push("/dashboard/profile")}>
-                <UserCircle className="h-4 w-4" />
+                <UserCircle className="size-4" />
                 {t.header.profile}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => router.push("/dashboard/settings")}>
-                <Settings className="h-4 w-4" />
+                <Settings className="size-4" />
                 {t.nav.settings}
               </DropdownMenuItem>
               {!canAccessTeam ? (
-                <DropdownMenuItem onClick={() => setUpgradeOpen(true)} className="text-muted-foreground/60">
-                  <UsersRound className="h-4 w-4 opacity-50" />
+                <DropdownMenuItem onClick={() => setUpgradeOpen(true)} className="text-muted-foreground">
+                  <UsersRound className="size-4" />
                   <span className="flex-1">{t.nav.team}</span>
-                  <Lock className="h-3 w-3 opacity-50" />
+                  <Lock className="size-3.5" />
                 </DropdownMenuItem>
               ) : (
                 <DropdownMenuItem onClick={() => router.push("/dashboard/team")}>
-                  <UsersRound className="h-4 w-4" />
+                  <UsersRound className="size-4" />
                   {t.nav.team}
                 </DropdownMenuItem>
               )}
@@ -169,8 +207,9 @@ export function Header({ userName = "User", orgName = "My Organization", avatarU
             <form action={logout}>
               <button
                 type="submit"
-                className="relative flex w-full cursor-pointer items-center rounded-md px-1.5 py-1 text-sm text-destructive outline-none select-none hover:bg-destructive/10 focus:bg-destructive/10"
+                className="relative flex w-full cursor-pointer items-center gap-2 rounded-md px-1.5 py-1.5 text-sm text-destructive outline-none select-none hover:bg-destructive/10 focus:bg-destructive/10"
               >
+                <LogOut className="size-4" />
                 {t.header.signOut}
               </button>
             </form>

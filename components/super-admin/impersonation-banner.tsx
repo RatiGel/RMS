@@ -11,7 +11,7 @@ interface ImpersonationBannerProps {
 export function ImpersonationBanner({ orgName, isSelf = false }: ImpersonationBannerProps) {
   if (isSelf) {
     return (
-      <div className="flex items-center justify-between bg-primary text-primary-foreground px-4 py-2 text-sm font-medium">
+      <div role="status" className="flex items-center justify-between gap-3 bg-foreground px-4 py-2 text-[0.8125rem] text-background sm:px-6">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 flex-shrink-0" />
           <span>Viewing as tenant: <strong>{orgName}</strong></span>
@@ -19,9 +19,9 @@ export function ImpersonationBanner({ orgName, isSelf = false }: ImpersonationBa
         <form action={exitImpersonation}>
           <button
             type="submit"
-            className="rounded-md bg-primary-foreground/20 px-3 py-1 text-xs font-semibold hover:bg-primary-foreground/30 transition-colors"
+            className="rounded-md bg-background/15 px-3 py-1 text-xs font-medium hover:bg-background/25 transition-colors cursor-pointer"
           >
-            ← Back to Super Admin
+            Back to super admin
           </button>
         </form>
       </div>
@@ -29,17 +29,17 @@ export function ImpersonationBanner({ orgName, isSelf = false }: ImpersonationBa
   }
 
   return (
-    <div className="flex items-center justify-between bg-amber-500 text-amber-950 px-4 py-2 text-sm font-medium">
+    <div role="alert" className="flex items-center justify-between gap-3 bg-brand px-4 py-2 text-[0.8125rem] text-brand-foreground sm:px-6">
       <div className="flex items-center gap-2">
         <AlertTriangle className="h-4 w-4 flex-shrink-0" />
-        <span>Impersonating <strong>{orgName}</strong> — Super Admin session active</span>
+        <span>Impersonating <strong>{orgName}</strong>. Super admin session is active.</span>
       </div>
       <form action={exitImpersonation}>
         <button
           type="submit"
-          className="rounded-md bg-amber-950/20 px-3 py-1 text-xs font-semibold hover:bg-amber-950/30 transition-colors"
+          className="rounded-md bg-brand-foreground/15 px-3 py-1 text-xs font-medium hover:bg-brand-foreground/25 transition-colors cursor-pointer"
         >
-          Exit Impersonation
+          Exit impersonation
         </button>
       </form>
     </div>

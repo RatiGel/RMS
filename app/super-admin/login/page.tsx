@@ -47,7 +47,7 @@ function PasswordStep() {
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
             Verifying…
           </span>
-        ) : "Continue →"}
+        ) : "Continue"}
       </Button>
     </form>
   );
@@ -101,11 +101,12 @@ function LoginContent() {
   const isMfa = searchParams.get("step") === "mfa";
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background">
       {/* Top bar */}
-      <div className="border-b px-6 py-3 flex items-center gap-2">
-        <span className="text-base font-extrabold tracking-tight brand-text">Qiravo</span>
-        <span className="text-muted-foreground text-sm">/ Super Admin</span>
+      <div className="flex h-14 items-center gap-2 border-b px-6">
+        <span aria-hidden className="q-mark" />
+        <span className="text-[0.9375rem] font-semibold tracking-[-0.02em]">Qiravo</span>
+        <span className="text-sm text-muted-foreground">/ Platform admin</span>
       </div>
 
       {/* Center content */}
@@ -113,11 +114,11 @@ function LoginContent() {
         <div className="w-full max-w-sm">
           {/* Icon */}
           <div className="mb-8 flex flex-col items-center gap-3">
-            <div className={`flex h-14 w-14 items-center justify-center rounded-2xl shadow-lg ${isMfa ? "bg-blue-500" : "bg-primary"} text-white`}>
-              {isMfa ? <KeyRound className="h-7 w-7" /> : <ShieldCheck className="h-7 w-7" />}
+            <div className="flex size-11 items-center justify-center rounded-lg border bg-card text-foreground">
+              {isMfa ? <KeyRound className="size-5" /> : <ShieldCheck className="size-5" />}
             </div>
             <div className="text-center">
-              <h1 className="text-2xl font-bold tracking-tight">
+              <h1 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">
                 {isMfa ? "Verify identity" : "Admin sign in"}
               </h1>
               <p className="text-sm text-muted-foreground mt-1">
@@ -127,17 +128,17 @@ function LoginContent() {
           </div>
 
           {/* Form card */}
-          <div className="rounded-xl border bg-card p-6 shadow-sm">
+          <div className="rounded-xl border bg-card p-6">
             {isMfa ? <MfaStep /> : <PasswordStep />}
           </div>
 
           {/* Step indicator */}
           <div className="mt-6 flex items-center justify-center gap-2">
-            <div className={`h-1.5 w-8 rounded-full transition-colors ${!isMfa ? "bg-primary" : "bg-border"}`} />
-            <div className={`h-1.5 w-8 rounded-full transition-colors ${isMfa ? "bg-primary" : "bg-border"}`} />
+            <div className={`h-1 w-8 rounded-full transition-colors ${!isMfa ? "bg-brand" : "bg-border"}`} />
+            <div className={`h-1 w-8 rounded-full transition-colors ${isMfa ? "bg-brand" : "bg-border"}`} />
           </div>
           <p className="text-center text-xs text-muted-foreground mt-3">
-            Step {isMfa ? 2 : 1} of 2 — {isMfa ? "Multi-factor authentication" : "Password verification"}
+            Step {isMfa ? 2 : 1} of 2, {isMfa ? "Multi-factor authentication" : "Password verification"}
           </p>
         </div>
       </div>

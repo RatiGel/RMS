@@ -101,14 +101,17 @@ export function CreateInvoiceDialog({ open, onOpenChange, bookings, onSave, isPe
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2 space-y-1.5">
               <Label>{t.bookings.title} *</Label>
-              <Select value={bookingId} onValueChange={(v) => setBookingId(v ?? "")}>
+              <Select
+                items={bookings.map((b) => ({ value: b.id, label: `${b.assetName}, ${b.customerName}` }))}
+                value={bookingId}
+                onValueChange={(v) => setBookingId(v ?? "")}>
                 <SelectTrigger>
                   <SelectValue placeholder={t.invoices.selectBooking} />
                 </SelectTrigger>
                 <SelectContent alignItemWithTrigger={false}>
                   {bookings.map((b) => (
                     <SelectItem key={b.id} value={b.id}>
-                      {b.assetName} — {b.customerName} ({b.startDate} → {b.endDate})
+                      {b.assetName}, {b.customerName} ({b.startDate} - {b.endDate})
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -126,7 +129,7 @@ export function CreateInvoiceDialog({ open, onOpenChange, bookings, onSave, isPe
             <div className="flex items-center justify-between">
               <Label>{t.invoices.lineItems}</Label>
               <Button type="button" variant="outline" size="sm" onClick={() => setLineItems((p) => [...p, emptyItem()])}>
-                <Plus className="h-3.5 w-3.5 mr-1" /> {t.invoices.addLineItem}
+                <Plus className="size-3.5" /> {t.invoices.addLineItem}
               </Button>
             </div>
             <div className="space-y-2">

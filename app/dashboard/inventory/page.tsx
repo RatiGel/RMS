@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Search, Filter, Pencil, Trash2, Tag, Package } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, Tag, Package } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
+import { EmptyState } from "@/components/shared/panel";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -98,72 +99,75 @@ export default function InventoryPage() {
     .replace("{rented}", counts.rented.toString())
     .replace("{maintenance}", counts.maintenance.toString());
 
+  const filtersActive = search !== "" || categoryFilter !== "all" || statusFilter !== "all";
+
   return (
-    <div className="space-y-6 rms-stagger">
+    <div className="space-y-6">
       <PageHeader
-        icon={Package}
         title={t.inventory.title}
         subtitle={subtitle}
         action={!isStaff && (
           <Button onClick={() => { setEditingAsset(null); setDialogOpen(true); }}>
-            <Plus className="h-4 w-4 mr-2" /> {t.inventory.addAsset}
+            <Plus className="size-4" /> {t.inventory.addAsset}
           </Button>
         )}
       />
 
       {canManageCategories && (
-        <div className="rounded-xl border bg-muted/30 p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm font-medium">
-              <Tag className="h-4 w-4 text-muted-foreground" />
-              Categories
-            </div>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => { setEditingCategory(null); setCategoryDialogOpen(true); }}
-            >
-              <Plus className="h-4 w-4 mr-1" /> Add Category
-            </Button>
-          </div>
+        <section aria-label={t.inventory.categories} className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 inline-flex items-center gap-1.5 text-[0.8125rem] font-medium text-muted-foreground">
+            <Tag aria-hidden className="size-3.5" />
+            {t.inventory.categories}
+          </span>
           {categories.length === 0 ? (
-            <p className="text-xs text-muted-foreground">No categories yet. Add one to start organizing your inventory.</p>
+            <span className="text-[0.8125rem] text-muted-foreground">{t.inventory.noCategoriesHint}</span>
           ) : (
-            <div className="flex flex-wrap gap-2">
-              {categories.map((cat) => (
-                <div key={cat.id} className="flex items-center gap-1 rounded-lg border bg-background px-2.5 py-1 text-sm">
-                  <span>{cat.name}</span>
-                  {cat.assetCount > 0 && (
-                    <span className="text-xs text-muted-foreground ml-1">({cat.assetCount})</span>
-                  )}
-                  <button
-                    onClick={() => { setEditingCategory(cat); setCategoryDialogOpen(true); }}
-                    className="ml-1 text-muted-foreground hover:text-foreground transition-colors"
-                  >
-                    <Pencil className="h-3 w-3" />
-                  </button>
-                  <button
-                    onClick={() => deleteCategoryMutation.mutate(cat.id)}
-                    className="text-muted-foreground hover:text-destructive transition-colors"
-                    disabled={deleteCategoryMutation.isPending}
-                  >
-                    <Trash2 className="h-3 w-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
+            categories.map((cat) => (
+              <span key={cat.id} className="group/chip inline-flex h-7 items-center gap-1 rounded-md border bg-card pr-1 pl-2.5 text-[0.8125rem]">
+                {cat.name}
+                {cat.assetCount > 0 && <span className="text-xs text-muted-foreground tabular-nums">{cat.assetCount}</span>}
+                <button
+                  type="button"
+                  aria-label={`${t.inventory.edit} ${cat.name}`}
+                  onClick={() => { setEditingCategory(cat); setCategoryDialogOpen(true); }}
+                  className="ml-0.5 inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+                >
+                  <Pencil className="size-3" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={`${t.common.delete} ${cat.name}`}
+                  onClick={() => deleteCategoryMutation.mutate(cat.id)}
+                  disabled={deleteCategoryMutation.isPending}
+                  className="inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive cursor-pointer disabled:opacity-50"
+                >
+                  <Trash2 className="size-3" />
+                </button>
+              </span>
+            ))
           )}
-        </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 text-muted-foreground"
+            onClick={() => { setEditingCategory(null); setCategoryDialogOpen(true); }}
+          >
+            <Plus className="size-3.5" /> {t.inventory.addCategory}
+          </Button>
+        </section>
       )}
 
-      <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-48">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <div className="flex flex-wrap gap-2">
+        <label className="relative min-w-48 flex-1">
+          <span className="sr-only">{t.inventory.searchPlaceholder}</span>
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input placeholder={t.inventory.searchPlaceholder} className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </div>
-        <Select value={categoryFilter} onValueChange={(v) => setCategoryFilter(v ?? "all")}>
-          <SelectTrigger className="w-44">
-            <Filter className="h-4 w-4 mr-2 text-muted-foreground" />
+        </label>
+        <Select
+          items={[{ value: "all", label: t.inventory.allCategories }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
+          value={categoryFilter}
+          onValueChange={(v) => setCategoryFilter(v ?? "all")}>
+          <SelectTrigger className="w-44" aria-label={t.inventory.category}>
             <SelectValue placeholder={t.inventory.category} />
           </SelectTrigger>
           <SelectContent>
@@ -173,8 +177,8 @@ export default function InventoryPage() {
             ))}
           </SelectContent>
         </Select>
-        <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as AssetStatus | "all")}>
-          <SelectTrigger className="w-40">
+        <Select items={{ all: t.inventory.allStatuses, available: t.status.asset.available, rented: t.status.asset.rented, maintenance: t.status.asset.maintenance, retired: t.status.asset.retired }} value={statusFilter} onValueChange={(v) => setStatusFilter((v ?? "all") as AssetStatus | "all")}>
+          <SelectTrigger className="w-40" aria-label={t.common.status}>
             <SelectValue placeholder={t.common.status} />
           </SelectTrigger>
           <SelectContent>
@@ -188,23 +192,45 @@ export default function InventoryPage() {
       </div>
 
       {loadingAssets ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-48 rounded-xl" />)}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" aria-busy="true">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="overflow-hidden rounded-xl border bg-card">
+              <Skeleton className="aspect-[16/10] rounded-none" />
+              <div className="space-y-2 p-4">
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-3 w-1/3" />
+                <Skeleton className="mt-4 h-5 w-24" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : assets.length === 0 ? (
+        <div className="rounded-xl border border-dashed">
+          <EmptyState
+            icon={Package}
+            title={t.inventory.emptyTitle}
+            body={t.inventory.emptyBody}
+            action={!isStaff && (
+              <Button onClick={() => { setEditingAsset(null); setDialogOpen(true); }}>
+                <Plus className="size-4" /> {t.inventory.addAsset}
+              </Button>
+            )}
+          />
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="rounded-xl border border-dashed">
+          <EmptyState
+            icon={Search}
+            title={t.inventory.noMatchTitle}
+            action={filtersActive && (
+              <Button variant="outline" size="sm" onClick={() => { setSearch(""); setCategoryFilter("all"); setStatusFilter("all"); }}>
+                {t.inventory.clearFilters}
+              </Button>
+            )}
+          />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {!isStaff && (
-            <button
-              onClick={() => { setEditingAsset(null); setDialogOpen(true); }}
-              className="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-muted-foreground/25 p-10 text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary hover:bg-primary/5 min-h-[180px]"
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-dashed border-current">
-                <Plus className="h-6 w-6" />
-              </div>
-              <span className="text-sm font-medium">{t.inventory.addAsset}</span>
-            </button>
-          )}
-
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {filtered.map((asset) => (
             <AssetCard
               key={asset.id}
@@ -213,10 +239,6 @@ export default function InventoryPage() {
             />
           ))}
         </div>
-      )}
-
-      {!loadingAssets && filtered.length === 0 && (
-        <p className="text-center text-muted-foreground text-sm -mt-2">{t.inventory.noAssets}</p>
       )}
 
       <AssetFormDialog

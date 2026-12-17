@@ -12,7 +12,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
 import { Booking } from "@/types";
 
 export function NotificationBell() {
@@ -31,12 +30,15 @@ export function NotificationBell() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="relative p-2 rounded-md hover:bg-accent transition-colors outline-none">
-        <Bell className="h-4 w-4" />
+      <DropdownMenuTrigger
+        aria-label={activeCount > 0 ? `Bookings, ${activeCount} open` : "Bookings"}
+        className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 cursor-pointer"
+      >
+        <Bell className="size-[18px]" />
         {activeCount > 0 && (
-          <Badge className="absolute -top-1 -right-1 h-4 w-4 p-0 flex items-center justify-center text-[10px]">
+          <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[0.625rem] font-semibold text-brand-foreground tabular-nums">
             {activeCount > 9 ? "9+" : activeCount}
-          </Badge>
+          </span>
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
@@ -56,7 +58,7 @@ export function NotificationBell() {
                 <div className="flex flex-col gap-0.5 min-w-0">
                   <span className="font-medium truncate">{b.assetName}</span>
                   <span className="text-xs text-muted-foreground truncate">
-                    {b.customerName} · {b.startDate} → {b.endDate}
+                    {b.customerName}, <span className="font-mono">{b.startDate} - {b.endDate}</span>
                   </span>
                 </div>
               </DropdownMenuItem>
@@ -65,9 +67,9 @@ export function NotificationBell() {
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => router.push("/dashboard/bookings")}
-            className="justify-center font-medium text-primary"
+            className="justify-center font-medium"
           >
-            View all bookings →
+            View all bookings
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

@@ -24,9 +24,9 @@ const CURRENCIES: Record<Currency, string> = {
 };
 
 const PLAN_COLORS: Record<string, string> = {
-  trial: "bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300",
-  starter: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-  pro: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400",
+  trial: "bg-muted text-muted-foreground",
+  starter: "bg-info/10 text-info",
+  pro: "bg-brand/14 text-brand-ink",
 };
 
 export default function SettingsPage() {
@@ -56,7 +56,7 @@ export default function SettingsPage() {
       : s.unlimitedAssets;
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 rms-stagger">
+    <div className="max-w-2xl mx-auto space-y-6">
       <PageHeader icon={SettingsIcon} title={t.settings.title} subtitle={t.settings.subtitle} />
 
       {/* Billing & Plan card */}

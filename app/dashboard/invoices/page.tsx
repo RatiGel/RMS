@@ -20,7 +20,7 @@ import { useCurrency } from "@/contexts/currency-context";
 import { useLanguage } from "@/contexts/language-context";
 
 export default function InvoicesPage() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const { formatCurrency } = useCurrency();
 
   const [search, setSearch] = useState("");
@@ -75,24 +75,24 @@ export default function InvoicesPage() {
     .replace("{outstanding}", formatCurrency(totals.outstanding));
 
   return (
-    <div className="space-y-6 rms-stagger">
+    <div className="space-y-6">
       <PageHeader
         icon={FileText}
         title={t.invoices.title}
         subtitle={subtitle}
         action={
           <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" /> {t.invoices.newInvoice}
+            <Plus className="size-4" /> {t.invoices.newInvoice}
           </Button>
         }
       />
 
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-wrap gap-2">
         <div className="relative flex-1 min-w-48">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input placeholder={t.invoices.searchPlaceholder} className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
-        <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as InvoiceStatus | "all")}>
+        <Select items={{ all: t.invoices.allStatuses, unpaid: t.status.invoice.unpaid, partial: t.status.invoice.partial, paid: t.status.invoice.paid, overdue: t.status.invoice.overdue }} value={statusFilter} onValueChange={(v) => setStatusFilter(v as InvoiceStatus | "all")}>
           <SelectTrigger className="w-40">
             <SelectValue placeholder={t.common.status} />
           </SelectTrigger>
@@ -109,8 +109,8 @@ export default function InvoicesPage() {
       {isLoading ? (
         <Skeleton className="h-64 rounded-xl" />
       ) : (
-        <Card>
-          <CardContent className="p-0">
+        <Card className="py-0">
+          <CardContent className="px-0">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -136,12 +136,12 @@ export default function InvoicesPage() {
                       <TableCell className="font-medium font-mono text-sm">{inv.invoiceNumber}</TableCell>
                       <TableCell className="text-muted-foreground">{inv.customerName}</TableCell>
                       <TableCell className="text-muted-foreground">{inv.assetName}</TableCell>
-                      <TableCell className="font-medium">{formatCurrency(inv.total)}</TableCell>
-                      <TableCell className="text-green-600">{formatCurrency(inv.paidAmount)}</TableCell>
-                      <TableCell className={inv.total - inv.paidAmount > 0 ? "text-red-600 font-medium" : "text-muted-foreground"}>
+                      <TableCell className="font-medium tabular-nums">{formatCurrency(inv.total)}</TableCell>
+                      <TableCell className="text-success tabular-nums">{formatCurrency(inv.paidAmount)}</TableCell>
+                      <TableCell className={inv.total - inv.paidAmount > 0 ? "text-destructive font-medium tabular-nums" : "text-muted-foreground"}>
                         {formatCurrency(inv.total - inv.paidAmount)}
                       </TableCell>
-                      <TableCell className="text-muted-foreground">{formatDate(inv.dueDate)}</TableCell>
+                      <TableCell className="text-muted-foreground tabular-nums">{formatDate(inv.dueDate, locale)}</TableCell>
                       <TableCell><InvoiceStatusBadge status={inv.status} /></TableCell>
                       <TableCell>
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedInvoice(inv)}>

@@ -20,17 +20,16 @@ export function TrialBanner() {
   return (
     <>
       <div
-        className={`flex items-center justify-between gap-3 px-4 py-2.5 text-sm font-medium ${
-          isExpired
-            ? "bg-red-500 text-white"
-            : "bg-amber-400 text-amber-950"
+        role="status"
+        className={`flex items-center justify-between gap-3 border-b px-4 py-2 text-[0.8125rem] sm:px-6 ${
+          isExpired ? "bg-destructive/8 text-destructive" : "bg-warning/10 text-foreground"
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
           {isExpired ? (
-            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <AlertTriangle aria-hidden className="size-4 shrink-0" />
           ) : (
-            <Clock className="h-4 w-4 shrink-0" />
+            <Clock aria-hidden className="size-4 shrink-0 text-warning-ink" />
           )}
           <span className="truncate">
             {isExpired
@@ -42,14 +41,14 @@ export function TrialBanner() {
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setUpgradeOpen(true)}
-            className={`text-xs font-semibold underline underline-offset-2 cursor-pointer hover:opacity-80 transition-opacity`}
+            className="rounded-md bg-foreground px-2.5 py-1 text-xs font-medium text-background transition-opacity hover:opacity-85 cursor-pointer"
           >
             {s.upgradeNow}
           </button>
           <button
             onClick={() => setDismissed(true)}
             aria-label={s.dismiss}
-            className="p-1 rounded hover:opacity-70 transition-opacity cursor-pointer"
+            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
           </button>

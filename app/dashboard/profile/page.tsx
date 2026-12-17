@@ -35,9 +35,9 @@ type TeamMember = {
 };
 
 const ROLE_COLORS: Record<string, string> = {
-  owner: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
-  admin: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
-  staff: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  owner: "bg-brand/14 text-brand-ink",
+  admin: "bg-info/10 text-info",
+  staff: "bg-muted text-muted-foreground",
 };
 
 function initials(name: string) {
@@ -185,16 +185,13 @@ export default function ProfilePage() {
   });
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 rms-stagger">
-      <div className="flex items-center gap-3.5">
-        <div className="hidden sm:flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl brand-gradient text-white shadow-lg shadow-primary/20">
-          <UserCircle className="h-[22px] w-[22px]" />
-        </div>
+    <div className="max-w-2xl mx-auto space-y-6">
+      <div>
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">{p.title}</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
+          <h1 className="text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] sm:text-2xl">{p.title}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             {p.yourRole}:{" "}
-            <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${ROLE_COLORS[session?.role ?? "staff"]}`}>
+            <span className={`inline-flex h-6 items-center rounded-md px-2 text-xs font-medium capitalize ${ROLE_COLORS[session?.role ?? "staff"]}`}>
               {session?.role}
             </span>
           </p>
@@ -316,7 +313,7 @@ export default function ProfilePage() {
                   variant="outline"
                   onClick={() => { setEditingCategory(null); setCategoryDialogOpen(true); }}
                 >
-                  <Plus className="h-4 w-4 mr-1" /> Add
+                  <Plus className="size-4" /> Add
                 </Button>
               </div>
               {categories.length === 0 ? (
@@ -384,7 +381,7 @@ export default function ProfilePage() {
                   </div>
                   {canManageThis ? (
                     <>
-                      <Select
+                      <Select items={{ admin: "Admin", staff: "Staff" }}
                         value={member.role}
                         onValueChange={(role) => role && roleMutation.mutate({ id: member.id, role })}
                         disabled={roleMutation.isPending}
